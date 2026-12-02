@@ -1,5 +1,5 @@
 Package: dsFredaClient
-Title: Federated Refinement and Exploration of Real-World Data
+Title: Federated Refinement and Exploration of Real-World Data (DataSHIELD client-side package)
 Version: 0.4.00
 Authors@R: 
     person("Bastian", "Reiter", , "b.reiter@med.uni-frankfurt.de", role = c("aut", "cre"),
@@ -44,4 +44,4 @@ Remotes:
     BastianReiter/dsFreda,
     datashield/dsBase,
     datashield/dsBaseClient
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

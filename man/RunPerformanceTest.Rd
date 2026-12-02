@@ -6,7 +6,8 @@
 \usage{
 RunPerformanceTest(
   ServerSpecifications,
-  Module = "CCP",
+  FREDAModulePointer,
+  DataModelIdentifier = NULL,
   ScenarioA.Runs = 1,
   ScenarioA.ServerCount = nrow(ServerSpecifications),
   ScenarioA.SampleSizes = c(125, 250, 500, 1000, 2000),
@@ -21,7 +22,9 @@ RunPerformanceTest(
 \arguments{
 \item{ServerSpecifications}{\code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing) - Default: \code{NULL} for virtual project}
 
-\item{Module}{\code{string} - Identifying a registered FREDA module (Examples: 'CCP' / 'P21')}
+\item{FREDAModulePointer}{\code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
+
+\item{DataModelIdentifier}{Optional \code{string} - Used for prefix in table names (e.g. 'CCP' / 'P21'). If this is NULL, the string is taken from the FREDA Module.}
 
 \item{ScenarioA.Runs}{\code{integer} - Number of runs through performance test scenario A}
 

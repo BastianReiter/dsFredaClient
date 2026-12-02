@@ -6,8 +6,9 @@
 \usage{
 ds.PrepareSourceData(
   SourceDataSetName,
-  Module,
-  SDSTableNames,
+  FREDAModulePointer,
+  DataModelIdentifier = NULL,
+  SDSTableNames = NULL,
   FeatureNames.Dictionary = list(),
   FeatureNames.FuzzyStringMatching.Run = FALSE,
   FeatureNames.FuzzyStringMatching.PreferredMethod = "jw",
@@ -16,7 +17,8 @@ ds.PrepareSourceData(
   AddIDFeature.IDFeatureName = "ID",
   AddIDFeature.OverwriteExistingIDFeature = FALSE,
   Conversion.IntoCharacter = "None",
-  Conversion.DateIntoPOSIXct = NULL,
+  Conversion.IntoDate = NULL,
+  Conversion.IntoPOSIXct = NULL,
   RecodeFeatureNames = FALSE,
   OutputName = "SDSPreparationOutput",
   RunAssignmentChecks = FALSE,
@@ -28,9 +30,11 @@ ds.PrepareSourceData(
 \arguments{
 \item{SourceDataSetName}{\code{string} - Name of Source Data Set object (list) on server}
 
-\item{Module}{\code{string} identifying a defined data set and the corresponding meta data needed for feature name harmonization (Examples: 'CCP' / 'P21')}
+\item{FREDAModulePointer}{\code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
 
-\item{SDSTableNames}{\code{character vector} - Names of SDS tables}
+\item{DataModelIdentifier}{Optional \code{string} - Used for prefix in table names (e.g. 'CCP' / 'P21'). If this is NULL, the string is taken from the FREDA Module.}
+
+\item{SDSTableNames}{Optional \code{character vector} - Names of SDS tables. If this is NULL, the table names are taken from the FREDA Module.}
 
 \item{FeatureNames.Dictionary}{Optional \code{list} containing dictionary data for feature name harmonization (Form: \code{list(Department = c(FAB = "Fachabteilung"))})}
 
@@ -48,9 +52,11 @@ ds.PrepareSourceData(
 
 \item{Conversion.IntoCharacter}{\code{string} - Controls conversion of certain features in data set tables into character type. One of 'None' / 'All' / 'Date'. - Default: 'None'}
 
-\item{Conversion.DateIntoPOSIXct}{\code{list} - Containing character vectors representing date formats used in argument 'tryFormats' in function \code{base::as.POSIXct}. List element should be either '.All' for all date features or specific date feature names. - Default: \code{NULL}}
+\item{Conversion.IntoDate}{\code{list} - Containing character vectors representing date formats used in argument 'tryFormats' in function \code{base::as.Date}. List element should be either '.All' for all date features or specific date feature names. - Default: \code{NULL}}
 
-\item{RecodeFeatureNames}{\code{logical} - Indicating whether (after primary harmonization) feature names should be recoded from 'Source' to 'Refined' feature names according to Module-specific meta data}
+\item{Conversion.IntoPOSIXct}{\code{list} - Containing character vectors representing datetime formats used in argument 'tryFormats' in function \code{base::as.POSIXct}. List element should be either '.All' for all datetime features or specific datetime feature names. - Default: \code{NULL}}
+
+\item{RecodeFeatureNames}{\code{logical} - Indicating whether (after primary harmonization) feature names should be recoded from 'Source' to 'Refined' feature names according to FREDA Module-specific meta data}
 
 \item{OutputName}{\code{character scalar} - Name of output object to be assigned on server - Default: 'SDSPreparationOutput'}
 
