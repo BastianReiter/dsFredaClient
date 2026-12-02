@@ -6,7 +6,8 @@
 #'
 #' Linked to server-side \code{AGGREGATE} method \code{GetReportingObjectDS()}
 #'
-#' @param Module Optional \code{string} identifying a defined data set and the corresponding meta data (Examples: 'CCP' / 'P21')
+#' @param FREDAModulePointer Optional \code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')
+#' @param DataModelIdentifier Optional \code{string} - Used for prefix in table names (e.g. 'CCP' / 'P21'). If this is NULL, the string is taken from the FREDA Module.
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -32,23 +33,34 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ds.GetRefinementReport <- function(Module = "CCP",
-                                 DSConnections = NULL,
-                                 DS.async = dsFredaClient::Set.DSSettings$DS.async)
+ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
+                                   DataModelIdentifier = NULL,
+                                   DSConnections = NULL,
+                                   DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # Module <- "CCP"
+  # FREDAModulePointer <- "dsFredaP21::FREDAModule.P21"
+  # DataModelIdentifier <- "P21"
   # DSConnections <- CCPConnections
   # DS.async <- FALSE
 
   # --- Argument Validation ---
-  if (!is.null(Module)) { assert_that(is.string(Module)) }
+  if (!is.null(FREDAModulePointer)) { assert_that(is.string(FREDAModulePointer)) }
+  if (!is.null(DataModelIdentifier)) { assert_that(is.string(DataModelIdentifier)) }
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
   DSConnections <- CheckDSConnections(DSConnections)
 
 #-------------------------------------------------------------------------------
+
+  # If not passed explicitly, get 'DataModelIdentifier' from FREDA Module
+  if (is.null(DataModelIdentifier) & !is.null(FREDAModulePointer))
+  {
+      FREDAModule <- eval(parse(text = FREDAModulePointer), envir = parent.frame())
+      DataModelIdentifier <- FREDAModule$Identifier
+  } else { DataModelIdentifier <- "" }
+
 
 #===============================================================================
 # - OVERVIEW -
@@ -66,7 +78,7 @@ ds.GetRefinementReport <- function(Module = "CCP",
   # Get RefinementReport objects from servers
   RefinementReports <- DSI::datashield.aggregate(conns = DSConnections,
                                                expr = call("GetReportingObjectDS",
-                                                           ObjectName.S = paste0(Module, ".RefinementReport")),
+                                                           ObjectName.S = paste0(DataModelIdentifier, ".RefinementReport")),
                                                async = DS.async)
 
 

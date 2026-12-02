@@ -9,19 +9,13 @@ export(CheckDSConnections)
 export(ComputeSurvCI)
 export(ComputeSurvHaz)
 export(ConnectToVirtualNetwork)
-export(DisplayTimeSeries)
 export(ExploreFeature)
-export(ExportPlot)
 export(GetEligibleValues)
 export(GetExplorationData)
 export(GetServerOpalDBInfo)
 export(GetServerResourcesInfo)
 export(GetServerWorkspaceInfo)
-export(MakeBoxPlot)
-export(MakeColumnPlot)
 export(MakeFunctionMessage)
-export(MakeKaplanMeierPlot)
-export(MakeRefinementReport)
 export(ModifyConnections)
 export(PrintMessages)
 export(PrintSoloMessage)
@@ -47,12 +41,19 @@ export(ds.MakeList)
 export(ds.MutateTable)
 export(ds.PrepareSourceData)
 export(ds.RefineData)
-export(ggTheme)
-export(gtTheme)
 import(assertthat)
 import(dplyr)
 import(purrr)
 import(stringr)
 import(tidyr)
+importFrom(Freda,
+  ExportPlot,
+  MakeBoxPlot,
+  MakeColumnPlot,
+  MakeKaplanMeierPlot,
+  MakeRefinementReport,
+  ggTheme,
+  gtTheme
+)
 importFrom(ggplot2,"%+replace%")
 importFrom(magrittr,"%>%")

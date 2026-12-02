@@ -5,7 +5,8 @@
 #' Perform multiple data preprocessing runs of FREDA functionality while tracking performance measures.
 #'
 #' @param ServerSpecifications \code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing) - Default: \code{NULL} for virtual project
-#' @param Module \code{string} - Identifying a registered FREDA module (Examples: 'CCP' / 'P21')
+#' @param FREDAModulePointer \code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')
+#' @param DataModelIdentifier Optional \code{string} - Used for prefix in table names (e.g. 'CCP' / 'P21'). If this is NULL, the string is taken from the FREDA Module.
 #' @param ScenarioA.Runs \code{integer} - Number of runs through performance test scenario A
 #' @param ScenarioA.SampleSizes \code{integer}
 #' @param ScenarioA.SampleSizes.Shuffle \code{logical} - Whether to shuffle sample size numbers between runs in order to mitigate possible sequence position effects - Default: \code{TRUE}
@@ -18,7 +19,8 @@
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 RunPerformanceTest <- function(ServerSpecifications,
-                               Module = "CCP",
+                               FREDAModulePointer,
+                               DataModelIdentifier = NULL,
                                ScenarioA.Runs = 1,
                                ScenarioA.ServerCount = nrow(ServerSpecifications),
                                ScenarioA.SampleSizes = c(125, 250, 500, 1000, 2000),
@@ -31,6 +33,7 @@ RunPerformanceTest <- function(ServerSpecifications,
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
+  # FREDAModulePointer <- "dsCCPhos::FREDAModule.CCP"
   # ScenarioA.Runs <- 2
   # ScenarioA.SampleSizes = c(125, 250)   #, 500, 1000, 2000)
   # ScenarioA.SampleSizes.Shuffle <- TRUE
@@ -46,6 +49,15 @@ RunPerformanceTest <- function(ServerSpecifications,
   # --- Argument Validation ---
   assert_that(is.flag(DS.async))
   if (!is.null(ServerSpecifications)) { is.data.frame(ServerSpecifications) }
+
+#-------------------------------------------------------------------------------
+
+  # If not passed explicitly, get 'DataModelIdentifier' from FREDA Module
+  if (is.null(DataModelIdentifier))
+  {
+      FREDAModule <- eval(parse(text = FREDAModulePointer), envir = parent.frame())
+      DataModelIdentifier <- FREDAModule$Identifier
+  }
 
 #-------------------------------------------------------------------------------
 
@@ -79,7 +91,7 @@ RunPerformanceTest <- function(ServerSpecifications,
 
       #---  Data Refinement  -----------------------------------------------------
       # ds.RefineData(SourceDataSetName = "SDSSample",
-      #               Module = "CCP",
+      #               FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
       #               OutputName = "CCP.RefinementOutput",
       #               RunAssignmentChecks = FALSE,
       #               UnpackRefinedDataSet = FALSE,
@@ -91,7 +103,7 @@ RunPerformanceTest <- function(ServerSpecifications,
                              symbol = "CCP.RefinementOutput",
                              value = call("RefineDataDS",
                                           SourceDataSetName.S = "SDSSample",
-                                          Module.S = "CCP"),
+                                          FREDAModulePointer.S = FREDAModulePointer),
                              async = DS.async)
 
       Tracker$Time.AfterRefinement <- Sys.time()

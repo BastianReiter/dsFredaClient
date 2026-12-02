@@ -7,6 +7,13 @@
 #' @import purrr
 #' @import stringr
 #' @import tidyr
+#' @importFrom Freda ExportPlot
+#' @importFrom Freda ggTheme
+#' @importFrom Freda gtTheme
+#' @importFrom Freda MakeBoxPlot
+#' @importFrom Freda MakeColumnPlot
+#' @importFrom Freda MakeKaplanMeierPlot
+#' @importFrom Freda MakeRefinementReport
 #' @importFrom ggplot2 %+replace%
 #' @importFrom magrittr %>%
 ## usethis namespace: end

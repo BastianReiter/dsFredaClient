@@ -6,11 +6,11 @@
 \usage{
 ds.GetDataSetCheck(
   DataSetName,
+  FREDAModulePointer = NULL,
+  Stage = NULL,
   RequiredTableNames = NULL,
   RequiredFeatureNames = NULL,
   EligibleValueSets = NULL,
-  Module = "CCP",
-  Stage,
   DSConnections = NULL,
   DS.async = dsFredaClient::Set.DSSettings$DS.async
 )
@@ -18,15 +18,15 @@ ds.GetDataSetCheck(
 \arguments{
 \item{DataSetName}{\code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet"}
 
+\item{FREDAModulePointer}{Optional \code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
+
+\item{Stage}{Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in passed meta data. Options: 'Source' / 'Refined'}
+
 \item{RequiredTableNames}{Optional \code{character vector} - Names of required tables}
 
 \item{RequiredFeatureNames}{Optional \code{list} of \code{character vectors} - Names of required features - Default: \code{names(Table)}}
 
 \item{EligibleValueSets}{Optional \code{list} of \code{character vectors} containing sets of eligible values for corresponding feature.}
-
-\item{Module}{Optional \code{string} identifying a defined data set and the corresponding meta data (Examples: 'CCP' / 'P21')}
-
-\item{Stage}{Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in passed meta data. Options: 'Source' / 'Refined'}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 
@@ -49,7 +49,7 @@ Checks out a data set (\code{list} of \code{data.frames}) on servers and return 
 \enumerate{
 \item The data set can be inspected naively without passing any additional information about it
 \item Meta data like required table and feature names as well as eligible value sets can be passed explicitly
-\item A Module identifier from a list of registered modules can be passed ('CCP' / 'P21' / ...), which leads to meta data being taken from a linked package }
+\item An expression pointing to a FREDA module available on the server can be passed. The FREDA Module contains all meta data needed for the check. }
 }
 \details{
 Linked to server-side AGGREGATE method \code{GetDataSetCheckDS()}

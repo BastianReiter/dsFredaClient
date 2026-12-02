@@ -5,9 +5,10 @@
 \title{ds.RefineData}
 \usage{
 ds.RefineData(
-  SourceDataSetName = paste0(Module, ".SourceDataSet"),
-  Module,
-  OutputName = paste0(Module, ".RefinementOutput"),
+  SourceDataSetName = NULL,
+  FREDAModulePointer,
+  DataModelIdentifier = NULL,
+  OutputName = NULL,
   Profile.RefinementProcess = "Default",
   Profile.DataRemediation = "Default",
   Profile.Dictionary = "Default",
@@ -27,11 +28,13 @@ ds.RefineData(
 )
 }
 \arguments{
-\item{SourceDataSetName}{\code{character} - Name of Source Data Set object (list) on server - Default: '\if{html}{\out{<Module>}}.SourceDataSet'}
+\item{SourceDataSetName}{\code{character} - Name of Source Data Set object (list) on server - Default: '\if{html}{\out{<DataModelIdentifier>}}.SourceDataSet'}
 
-\item{Module}{\code{string} - Identifying a registered FREDA module (Examples: 'CCP' / 'P21')}
+\item{FREDAModulePointer}{\code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
 
-\item{OutputName}{\code{character} - Name of output object to be assigned on server - Default: '\if{html}{\out{<Module>}}.RefinementOutput'}
+\item{DataModelIdentifier}{Optional \code{string} - Used for prefix in table names (e.g. 'CCP' / 'P21'). If this is NULL, the string is taken from the FREDA Module.}
+
+\item{OutputName}{\code{character} - Name of output object to be assigned on server - Default: '\if{html}{\out{<DataModelIdentifier>}}.RefinementOutput'}
 
 \item{Profile.RefinementProcess}{\code{string} - "Default"}
 

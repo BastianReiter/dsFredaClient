@@ -4,7 +4,7 @@
 \name{dsFredaClient-package}
 \alias{dsFredaClient}
 \alias{dsFredaClient-package}
-\title{dsFredaClient: Federated Refinement and Exploration of Real-World Data}
+\title{dsFredaClient: Federated Refinement and Exploration of Real-World Data (DataSHIELD client-side package)}
 \description{
 Client-side DataSHIELD-compliant R package for FREDA - a tool for Federated Refinement and Exploration of Real-World Data
 }

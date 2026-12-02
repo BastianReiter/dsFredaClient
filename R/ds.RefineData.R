@@ -6,9 +6,10 @@
 #'
 #' Linked to server-side ASSIGN methods \code{RefineDataDS()} and \code{ExtractFromListDS()}
 #'
-#' @param SourceDataSetName \code{character} - Name of Source Data Set object (list) on server - Default: '<Module>.SourceDataSet'
-#' @param Module \code{string} - Identifying a registered FREDA module (Examples: 'CCP' / 'P21')
-#' @param OutputName \code{character} - Name of output object to be assigned on server - Default: '<Module>.RefinementOutput'
+#' @param SourceDataSetName \code{character} - Name of Source Data Set object (list) on server - Default: '<DataModelIdentifier>.SourceDataSet'
+#' @param FREDAModulePointer \code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')
+#' @param DataModelIdentifier Optional \code{string} - Used for prefix in table names (e.g. 'CCP' / 'P21'). If this is NULL, the string is taken from the FREDA Module.
+#' @param OutputName \code{character} - Name of output object to be assigned on server - Default: '<DataModelIdentifier>.RefinementOutput'
 #' @param Profile.RefinementProcess \code{string} - "Default"
 #' @param Profile.DataRemediation \code{string} - "Default"
 #' @param Profile.Dictionary \code{string} - "Default"
@@ -32,9 +33,10 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ds.RefineData <- function(SourceDataSetName = paste0(Module, ".SourceDataSet"),
-                          Module,
-                          OutputName = paste0(Module, ".RefinementOutput"),
+ds.RefineData <- function(SourceDataSetName = NULL,
+                          FREDAModulePointer,
+                          DataModelIdentifier = NULL,
+                          OutputName = NULL,
                           Profile.RefinementProcess = "Default",
                           Profile.DataRemediation = "Default",
                           Profile.Dictionary = "Default",
@@ -56,7 +58,7 @@ ds.RefineData <- function(SourceDataSetName = paste0(Module, ".SourceDataSet"),
 {
   #--- For Testing Purposes ---
   # SourceDataSetName <- "CCP.SourceDataSet"
-  # Module <- "CCP"
+  # FREDAModulePointer <- "dsCCPhos::FREDAModule.CCP"
   # OutputName <- "CCP.RefinementOutput"
   # Profile.RefinementProcess <- "Default"
   # Profile.DataRemediation <- "Default"
@@ -76,9 +78,7 @@ ds.RefineData <- function(SourceDataSetName = paste0(Module, ".SourceDataSet"),
   # DS.async <- FALSE
 
   # --- Argument Validation ---
-  assert_that(is.string(SourceDataSetName),
-              is.string(Module),
-              is.string(OutputName),
+  assert_that(is.string(FREDAModulePointer),
               is.string(Profile.RefinementProcess),
               is.string(Profile.DataRemediation),
               is.string(Profile.Dictionary),
@@ -94,9 +94,21 @@ ds.RefineData <- function(SourceDataSetName = paste0(Module, ".SourceDataSet"),
               is.flag(UnpackRefinedDataSet),
               is.flag(RunSeparately),
               is.flag(DS.async))
+  if (!is.null(SourceDataSetName)) { assert_that(is.string(SourceDataSetName)) }
+  if (!is.null(OutputName)) { assert_that(is.string(OutputName)) }
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
   DSConnections <- CheckDSConnections(DSConnections)
+
+#-------------------------------------------------------------------------------
+
+  # Get local FREDA Module to look up needed meta data
+  FREDAModule <- eval(parse(text = FREDAModulePointer), envir = parent.frame())
+
+  RefinedTableNames <- FREDAModule$MetaData$Tables$TableName.Refined
+  if (is.null(DataModelIdentifier)) { DataModelIdentifier <- FREDAModule$Identifier }
+  if (is.null(SourceDataSetName)) { SourceDataSetName <- paste0(DataModelIdentifier, ".SourceDataSet") }
+  if (is.null(OutputName)) { OutputName <- paste0(DataModelIdentifier, ".RefinementOutput") }
 
 #-------------------------------------------------------------------------------
 
@@ -116,7 +128,7 @@ ds.RefineData <- function(SourceDataSetName = paste0(Module, ".SourceDataSet"),
                              symbol = OutputName,
                              value = call("RefineDataDS",
                                           SourceDataSetName.S = SourceDataSetName,
-                                          Module.S = Module,
+                                          FREDAModulePointer.S = FREDAModulePointer,
                                           Profile.RefinementProcess.S = Profile.RefinementProcess,
                                           Profile.DataRemediation.S = Profile.DataRemediation,
                                           Profile.Dictionary.S = Profile.Dictionary,
@@ -162,7 +174,7 @@ ds.RefineData <- function(SourceDataSetName = paste0(Module, ".SourceDataSet"),
 #-------------------------------------------------------------------------------
 
   # Named vector determining how objects inside RefinementOutput list created on servers should be extracted
-  ObjectNames <- setNames(c(paste0(Module, c(".RefinedDataSet",
+  ObjectNames <- setNames(c(paste0(DataModelIdentifier, c(".RefinedDataSet",
                                              ".NonconformingRecords",
                                              ".AffectedRootSubjects",
                                              ".RefinementReport")),
@@ -200,19 +212,13 @@ ds.RefineData <- function(SourceDataSetName = paste0(Module, ".SourceDataSet"),
 
   if (UnpackRefinedDataSet == TRUE)
   {
-      # Get correct package name from 'Meta.Modules'
-      ModulePackageName <- dsFredaClient::Meta.Modules[[Module]]
-
-      # Get Refined table names
-      RefinedTableNames <- eval(parse(text = paste0(ModulePackageName, "::Meta.Tables$TableName.Refined")))
-
       for(i in 1:length(RefinedTableNames))
       {
           # Execute server-side assign function
           DSI::datashield.assign(conns = DSConnections,
-                                 symbol = paste0(Module, ".RDS.", RefinedTableNames[i]),      # E.g. 'CCP.RDS.Metastasis'
+                                 symbol = paste0(DataModelIdentifier, ".RDS.", RefinedTableNames[i]),      # E.g. 'CCP.RDS.Metastasis'
                                  value = call("ExtractFromListDS",
-                                              ListName.S = paste0(Module, ".RefinedDataSet"),
+                                              ListName.S = paste0(DataModelIdentifier, ".RefinedDataSet"),
                                               ObjectName.S = RefinedTableNames[i]),
                                  async = DS.async)
 
@@ -220,7 +226,7 @@ ds.RefineData <- function(SourceDataSetName = paste0(Module, ".SourceDataSet"),
           {
               # Call helper function to check if object assignment succeeded
               Messages$Assignment <- c(Messages$Assignment,
-                                       ds.GetObjectStatus(ObjectName = paste0(Module, ".RDS.", RefinedTableNames[i]),
+                                       ds.GetObjectStatus(ObjectName = paste0(DataModelIdentifier, ".RDS.", RefinedTableNames[i]),
                                                           DSConnections = DSConnections,
                                                           DS.async = DS.async))
           }

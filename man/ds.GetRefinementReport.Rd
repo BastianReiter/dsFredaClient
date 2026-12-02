@@ -5,13 +5,16 @@
 \title{ds.GetRefinementReport}
 \usage{
 ds.GetRefinementReport(
-  Module = "CCP",
+  FREDAModulePointer = NULL,
+  DataModelIdentifier = NULL,
   DSConnections = NULL,
   DS.async = dsFredaClient::Set.DSSettings$DS.async
 )
 }
 \arguments{
-\item{Module}{Optional \code{string} identifying a defined data set and the corresponding meta data (Examples: 'CCP' / 'P21')}
+\item{FREDAModulePointer}{Optional \code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
+
+\item{DataModelIdentifier}{Optional \code{string} - Used for prefix in table names (e.g. 'CCP' / 'P21'). If this is NULL, the string is taken from the FREDA Module.}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 

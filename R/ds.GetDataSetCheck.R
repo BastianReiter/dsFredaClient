@@ -6,16 +6,16 @@
 #' \enumerate{
 #'    \item The data set can be inspected naively without passing any additional information about it
 #'    \item Meta data like required table and feature names as well as eligible value sets can be passed explicitly
-#'    \item A Module identifier from a list of registered modules can be passed ('CCP' / 'P21' / ...), which leads to meta data being taken from a linked package }
+#'    \item An expression pointing to a FREDA module available on the server can be passed. The FREDA Module contains all meta data needed for the check. }
 #'
 #' Linked to server-side AGGREGATE method \code{GetDataSetCheckDS()}
 #'
 #' @param DataSetName \code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet"
+#' @param FREDAModulePointer Optional \code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')
+#' @param Stage Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in passed meta data. Options: 'Source' / 'Refined'
 #' @param RequiredTableNames Optional \code{character vector} - Names of required tables
 #' @param RequiredFeatureNames Optional \code{list} of \code{character vectors} - Names of required features - Default: \code{names(Table)}
 #' @param EligibleValueSets Optional \code{list} of \code{character vectors} containing sets of eligible values for corresponding feature.
-#' @param Module Optional \code{string} identifying a defined data set and the corresponding meta data (Examples: 'CCP' / 'P21')
-#' @param Stage Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in passed meta data. Options: 'Source' / 'Refined'
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -33,18 +33,18 @@
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ds.GetDataSetCheck <- function(DataSetName,
+                               FREDAModulePointer = NULL,
+                               Stage = NULL,
                                RequiredTableNames = NULL,
                                RequiredFeatureNames = NULL,
                                EligibleValueSets = NULL,
-                               Module = "CCP",
-                               Stage,
                                DSConnections = NULL,
                                DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
   # DataSetName <- "SourceDataSet"
-  # Module <- "CCP"
+  # FREDAModulePointer <- "dsCCPhos::FREDAModule.CCP"
   # Stage <- "Source"
   # DSConnections <- CCPConnections
   # DS.async <- FALSE
@@ -55,8 +55,9 @@ ds.GetDataSetCheck <- function(DataSetName,
   if (!is.null(RequiredTableNames)) { assert_that(is.character(RequiredTableNames)) }
   if (!is.null(RequiredFeatureNames)) { assert_that(is.list(RequiredFeatureNames)) }
   if (!is.null(EligibleValueSets)) { assert_that(is.list(EligibleValueSets)) }
-  if (!is.null(Module)) { assert_that(is.string(Module), Module %in% names(dsFredaClient::Meta.Modules),
-                                      is.string(Stage), Stage %in% c("Source", "Refined", "Enriched")) }
+  if (!is.null(FREDAModulePointer)) { assert_that(is.string(FREDAModulePointer),
+                                           is.string(Stage),
+                                           Stage %in% c("Source", "Refined", "Enriched")) }
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
   DSConnections <- CheckDSConnections(DSConnections)
@@ -69,18 +70,18 @@ ds.GetDataSetCheck <- function(DataSetName,
   DataSetCheck <- DSI::datashield.aggregate(conns = DSConnections,
                                             expr = call("GetDataSetCheckDS",
                                                         DataSetName.S = DataSetName,
+                                                        FREDAModulePointer.S = FREDAModulePointer,
+                                                        Stage.S = Stage,
                                                         RequiredTableNames.S = RequiredTableNames,
                                                         RequiredFeatureNames.S = RequiredFeatureNames,
-                                                        EligibleValueSets.S = EligibleValueSets,
-                                                        Module.S = Module,
-                                                        Stage.S = Stage),
+                                                        EligibleValueSets.S = EligibleValueSets),
                                             async = DS.async)
 
 #-------------------------------------------------------------------------------
 # Transform into cumulated report objects
 #-------------------------------------------------------------------------------
 
-  # Create data frame containing "traffic light" info about existence/completeness of data set tables
+  # Create data.frame containing "traffic light" info about existence/completeness of data set tables
   TableStatus <- DataSetCheck %>%
                       map(function(ServerDataSetCheck)
                           {
