@@ -9,6 +9,7 @@ export(CheckDSConnections)
 export(ComputeSurvCI)
 export(ComputeSurvHaz)
 export(ConnectToVirtualNetwork)
+export(DisplayTimeSeries)
 export(ExploreFeature)
 export(ExportPlot)
 export(GetEligibleValues)
@@ -54,6 +55,7 @@ import(purrr)
 import(stringr)
 import(tidyr)
 importFrom(Freda,
+  DisplayTimeSeries,
   ExportPlot,
   MakeBoxPlot,
   MakeColumnPlot,
