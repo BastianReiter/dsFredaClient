@@ -41,7 +41,5 @@ Depends:
     R (>= 4.3.0)
 LazyData: true
 Remotes:
-    BastianReiter/dsFreda,
-    datashield/dsBase,
-    datashield/dsBaseClient
+    BastianReiter/dsFreda
 Config/roxygen2/version: 8.1.1
