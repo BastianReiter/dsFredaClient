@@ -7,6 +7,7 @@
 #' @import purrr
 #' @import stringr
 #' @import tidyr
+#' @importFrom Freda DisplayTimeSeries
 #' @importFrom Freda ExportPlot
 #' @importFrom Freda ggTheme
 #' @importFrom Freda gtTheme
@@ -19,6 +20,9 @@
 ## usethis namespace: end
 NULL
 
+
+#' @export
+Freda::DisplayTimeSeries
 
 #' @export
 Freda::ExportPlot

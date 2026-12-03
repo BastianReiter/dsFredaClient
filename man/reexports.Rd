@@ -3,6 +3,7 @@
 \docType{import}
 \name{reexports}
 \alias{reexports}
+\alias{DisplayTimeSeries}
 \alias{ExportPlot}
 \alias{ggTheme}
 \alias{gtTheme}
@@ -17,6 +18,6 @@ These objects are imported from other packages. Follow the links
 below to see their documentation.
 
 \describe{
-  \item{Freda}{\code{\link[Freda:ExportPlot]{ExportPlot()}}, \code{\link[Freda:MakeBoxPlot]{MakeBoxPlot()}}, \code{\link[Freda:MakeColumnPlot]{MakeColumnPlot()}}, \code{\link[Freda:MakeKaplanMeierPlot]{MakeKaplanMeierPlot()}}, \code{\link[Freda:MakeRefinementReport]{MakeRefinementReport()}}, \code{\link[Freda:ggTheme]{ggTheme()}}, \code{\link[Freda:gtTheme]{gtTheme()}}}
+  \item{Freda}{\code{\link[Freda:DisplayTimeSeries]{DisplayTimeSeries()}}, \code{\link[Freda:ExportPlot]{ExportPlot()}}, \code{\link[Freda:MakeBoxPlot]{MakeBoxPlot()}}, \code{\link[Freda:MakeColumnPlot]{MakeColumnPlot()}}, \code{\link[Freda:MakeKaplanMeierPlot]{MakeKaplanMeierPlot()}}, \code{\link[Freda:MakeRefinementReport]{MakeRefinementReport()}}, \code{\link[Freda:ggTheme]{ggTheme()}}, \code{\link[Freda:gtTheme]{gtTheme()}}}
 }}
 
