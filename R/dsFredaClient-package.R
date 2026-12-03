@@ -18,3 +18,25 @@
 #' @importFrom magrittr %>%
 ## usethis namespace: end
 NULL
+
+
+#' @export
+Freda::ExportPlot
+
+#' @export
+Freda::ggTheme
+
+#' @export
+Freda::gtTheme
+
+#' @export
+Freda::MakeBoxPlot
+
+#' @export
+Freda::MakeColumnPlot
+
+#' @export
+Freda::MakeKaplanMeierPlot
+
+#' @export
+Freda::MakeRefinementReport
