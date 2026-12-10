@@ -144,52 +144,52 @@ ServerRequirements <- CheckServerRequirements(CCPSiteSpecifications = NULL,
 ```
 
 
-#### Load Raw Data Set
+#### Load Source Data Set
 
-We are now connected to the servers, this means we have access to both the *Opal* database where the raw data is stored as well as an *R* session that runs on the server. In order to actually work with the data we have to load the database tables into the *R* session, where they will be accessible as *R* objects. Specifically, using the following functionality, we will assign the *Raw Data Set (RDS)* tables as `data.frame` objects. To facilitate working with this data set we will bundle them in a `list` object, which we will call `RawDataSet`. All of this is done by `LoadRawDataSet()`.
+We are now connected to the servers, this means we have access to both the *Opal* database where the Source data is stored as well as an *R* session that runs on the server. In order to actually work with the data we have to load the database tables into the *R* session, where they will be accessible as *R* objects. Specifically, using the following functionality, we will assign the *Source Data Set (SDS)* tables as `data.frame` objects. To facilitate working with this data set we will bundle them in a `list` object, which we will call `SourceDataSet`. All of this is done by `LoadSourceDataSet()`.
 
 ```{r}
 #| eval: false
 
 # Again, when dealing with real world servers, we have to pass the 'Credentials' object defined at login.
-Messages <- LoadRawDataSet(CCPSiteSpecifications = NULL,
+Messages <- LoadSourceDataSet(CCPSiteSpecifications = NULL,
                            DataSources = CCPConnections)
 
 ```
 
 
-#### Check RDS tables
+#### Check SDS tables
 
-Before we move on, let's take a look at these *RDS* tables using `ds.CheckDataSet`.
+Before we move on, let's take a look at these *SDS* tables using `ds.CheckDataSet`.
 
 ```{r}
 #| eval: false
 
-RDSTableCheck <- ds.CheckDataSet(DataSources = CCPConnections,
-                                 DataSetName = "RawDataSet",
+SDSTableCheck <- ds.CheckDataSet(DataSources = CCPConnections,
+                                 DataSetName = "SourceDataSet",
                                  AssumeCCPDataSet = TRUE)
 
 ```
-The resulting object `RDSTableCheck` contains useful meta data, in particular about the completeness of the *RDS* tables. In a real analysis it is recommended to take a close look at it to gain insight into the initial quality of these real world data. This is where the *CCPhosApp* is very helpful, since it automatically displays the resulting meta data in an easily accessible way. For now, let's have a look at the content of `RDSTableCheck` by exploring it via the console.
+The resulting object `SDSTableCheck` contains useful meta data, in particular about the completeness of the *SDS* tables. In a real analysis it is recommended to take a close look at it to gain insight into the initial quality of these real world data. This is where the *CCPhosApp* is very helpful, since it automatically displays the resulting meta data in an easily accessible way. For now, let's have a look at the content of `SDSTableCheck` by exploring it via the console.
 
 ```{r}
 #| eval: false
 
-# Tabular overview of the RDS tables' feature-wise completeness
-View(RDSTableCheck$TableStatus)
+# Tabular overview of the SDS tables' feature-wise completeness
+View(SDSTableCheck$TableStatus)
 
-# We can dive deeper by accessing the other list objects and look at a specific RDS table (here 'RDS_Diagnosis')
-View(RDSTableCheck$TableRowCounts$RDS_Diagnosis)
-View(RDSTableCheck$FeatureExistence$RDS_Diagnosis)
-View(RDSTableCheck$FeatureTypes$RDS_Diagnosis)
-View(RDSTableCheck$NonMissingValueRates$RDS_Diagnosis)
+# We can dive deeper by accessing the other list objects and look at a specific SDS table (here 'SDS_Diagnosis')
+View(SDSTableCheck$TableRowCounts$SDS_Diagnosis)
+View(SDSTableCheck$FeatureExistence$SDS_Diagnosis)
+View(SDSTableCheck$FeatureTypes$SDS_Diagnosis)
+View(SDSTableCheck$NonMissingValueRates$SDS_Diagnosis)
 
 ```
 
 
-#### First data transformation: Curation
+#### First data transformation: Refinement
 
-Now we can perform the first big processing step: The transformation of the *Raw Data Set (RDS)* into the *Curated Data Set (CDS)*. This is done in one 'big sweep' by calling `ds.CurateData()`. This function uses meta data stored in the `dsCCPhos` package to perform a series of cleaning and harmonization steps, including:
+Now we can perform the first big processing step: The transformation of the *Source Data Set (SDS)* into the *Refined Data Set (RDS)*. This is done in one 'big sweep' by calling `ds.RefineData()`. This function uses meta data stored in the `dsCCPhos` package to perform a series of cleaning and harmonization steps, including:
 
 * Harmonization of table meta data and structure
 * Entry exclusion (unlinked and duplicate entries, or ones that are missing obligatory features)
@@ -201,73 +201,73 @@ All of these processing steps can potentially be controlled by specific argument
 ```{r}
 #| eval: false
 
-# Transform Raw Data Set (RDS) into Curated Data Set (CDS) (using default settings)
-Curation <- ds.CurateData(RawDataSetName = "RawDataSet",
-                          OutputName = "CurationOutput",
+# Transform Source Data Set (SDS) into Refined Data Set (RDS) (using default settings)
+Refinement <- ds.RefineData(SourceDataSetName = "SourceDataSet",
+                          OutputName = "RefinementOutput",
                           DataSources = CCPConnections)
 
-CDSTableCheck <- ds.CheckDataSet(DataSources = CCPConnections,
-                                 DataSetName = "CuratedDataSet",
+RDSTableCheck <- ds.CheckDataSet(DataSources = CCPConnections,
+                                 DataSetName = "RefinedDataSet",
                                  AssumeCCPDataSet = TRUE)
 
 ```
 
-The server-side output of this process is stored in the `list` object `CurationOutput`. It contains the newly created *CuratedDataSet (CDS)* (`list`) as well as a *CurationReport*, an object that contains meta data that resulted from tracing the performed processing steps, for example the 'transformational path' that the raw data values took. To comfortably access the information stored in all server-specific *CurationReports* we can call another function:
+The server-side output of this process is stored in the `list` object `RefinementOutput`. It contains the newly created *RefinedDataSet (RDS)* (`list`) as well as a *RefinementReport*, an object that contains meta data that resulted from tracing the performed processing steps, for example the 'transformational path' that the Source data values took. To comfortably access the information stored in all server-specific *RefinementReports* we can call another function:
 
 ```{r}
 #| eval: false
 
-CurationReport <- ds.GetCurationReport(DataSources = CCPConnections)
+RefinementReport <- ds.GetRefinementReport(DataSources = CCPConnections)
 
 ```
 
-Let's take a look at the resulting object `CurationReport`:
+Let's take a look at the resulting object `RefinementReport`:
 
 ```{r}
 #| eval: false
 
 # Exemplary for the 'Staging' table, get an overview of the attrition this table experienced during the Cutation process:
-View(CurationReport$EntryCounts$Staging)
+View(RefinementReport$EntryCounts$Staging)
 
 # We can look at similar data on feature-level...
-View(CurationReport$Transformation$All$EligibilityOverviews$Staging)
+View(RefinementReport$Transformation$All$EligibilityOverviews$Staging)
 
 # ...or even dive into the level of distinct feature values and their respective transformational paths
-View(CurationReport$Transformation$All$Monitors$Staging)
+View(RefinementReport$Transformation$All$Monitors$Staging)
 
 ```
 
 There is no need to dive into this monitoring data every time you carry out the processing. However, it will enable you to make sure that the processing did not induce any artifical biases.
 
-Let's focus back on the *CuratedDataSet* that is now stored in all server-side R sessions.
+Let's focus back on the *RefinedDataSet* that is now stored in all server-side R sessions.
 Again, we can use the function `ds.CheckDataSet` to get a grasp of the overall data quality:
 
 ```{r}
 #| eval: false
 
-CDSTableCheck <- ds.CheckDataSet(DataSources = CCPConnections,
-                                 DataSetName = "CuratedDataSet",
+RDSTableCheck <- ds.CheckDataSet(DataSources = CCPConnections,
+                                 DataSetName = "RefinedDataSet",
                                  AssumeCCPDataSet = TRUE)
 
 # Take a look at non-missing rates in exemplary table 'Staging'
-View(CDSTableCheck$NonMissingValueRates$Staging)
+View(RDSTableCheck$NonMissingValueRates$Staging)
 
 ```
 
 
-#### Second data transformation: Augmentation
+#### Second data transformation: Enrichment
 
-While we could now use these *CDS* tables to perform some sort of analysis, our data is still extremely separated in different tables. To get analysis-ready data we need to establish links between the existing tables in a meaningful way. To take it a step further we can also try to create new features leveraging traditional data science or machine learning methods. This is what the next step *Augmentation* does. Again, we call one big function:
+While we could now use these *RDS* tables to perform some sort of analysis, our data is still extremely separated in different tables. To get analysis-ready data we need to establish links between the existing tables in a meaningful way. To take it a step further we can also try to create new features leveraging traditional data science or machine learning methods. This is what the next step *Enrichment* does. Again, we call one big function:
 
 ```{r}
 #| eval: false
 
-Messages <- ds.AugmentData(CuratedDataSetName = "CuratedDataSet",
-                           OutputName = "AugmentationOutput",
-                           DataSources = CCPConnections)
+Messages <- ds.EnrichData(RefinedDataSetName = "RefinedDataSet",
+                          OutputName = "EnrichmentOutput",
+                          DataSources = CCPConnections)
 
 ```
-The resulting *AugmentedDataSet (ADS)* (`list`) contains the following `data.frames`:
+The resulting *EnrichedDataSet (EDS)* (`list`) contains the following `data.frames`:
 
 * `Events`
 * `DiseaseCourse`
@@ -280,18 +280,18 @@ Again, we could check out the data completeness of this new data set using the f
 ```{r}
 #| eval: false
 
-ADSTableCheck <- ds.CheckDataSet(DataSources = CCPConnections,
-                                 DataSetName = "AugmentedDataSet")
+EDSTableCheck <- ds.CheckDataSet(DataSources = CCPConnections,
+                                 DataSetName = "EnrichedDataSet")
 
 ```
 
-To facilitate further processing, let's 'unpack' the `data.frames` from `AugmentedDataSet`:
+To facilitate further processing, let's 'unpack' the `data.frames` from `EnrichedDataSet`:
 
 ```{r}
 #| eval: false
 
-# Make tables from Augmented Data Set directly addressable by unpacking them into R server session
-Messages <- ds.UnpackAugmentedDataSet(AugmentedDataSetName = "AugmentedDataSet",
+# Make tables from Enriched Data Set directly addressable by unpacking them into R server session
+Messages <- ds.UnpackEnrichedDataSet(EnrichedDataSetName = "EnrichedDataSet",
                                       DataSources = CCPConnections)
 
 ```
@@ -307,7 +307,7 @@ If we want to get meta data about a particular *R* object we can call `ds.GetObj
 ```{r}
 #| eval: false
 
-ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "ADS_Patient",
+ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "EDS_Patient",
                                        DataSources = CCPConnections)
 
 # We can look at the structure of the object

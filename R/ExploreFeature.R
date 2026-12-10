@@ -57,7 +57,7 @@ ExploreFeature <- function(TableName,
                                    DS.async = DS.async)
 
   # Get data type of feature in question
-  FeatureType <- filter(FeatureInfo, Server == "All")$DataType
+  FeatureType <- filter(FeatureInfo, Site == "All")$DataType
 
 
 #-------------------------------------------------------------------------------

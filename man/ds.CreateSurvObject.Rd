@@ -23,7 +23,7 @@ ds.CreateSurvObject(
 
 \item{MinFollowUpTime}{\code{integer} - Optional minimum of observed follow up time}
 
-\item{OutputName}{\code{string} - Assigned symbol name on servers}
+\item{OutputName}{\code{string} - Assigned symbol name on Site servers}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 
@@ -33,7 +33,7 @@ ds.CreateSurvObject(
 A \code{list}
 }
 \description{
-Create a \code{survival::Surv()} object on servers
+Create a \code{survival::Surv()} object on Site servers
 }
 \details{
 Linked to server-side \code{ASSIGN} function \code{CreateSurvObjectDS()}.

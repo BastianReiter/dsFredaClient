@@ -8,7 +8,6 @@ library(usethis)
 # Meta Data transported from dsCCPhos package
 #===============================================================================
 
-
 # Objects <- c("Meta.Tables",
 #              "Meta.Features",
 #              "Meta.Values",
@@ -34,10 +33,10 @@ library(usethis)
 
 
 #===============================================================================
-# Define server requirements that are checked before running of CCPhos functions
+# Define Site requirements that are checked before running of CCPhos functions
 #===============================================================================
 
-Set.ServerRequirements <- list(#--- Data frame containing names of required packages ---
+Set.SiteRequirements <- list(#--- Data frame containing names of required packages ---
                                 RequiredPackages = data.frame(PackageName = character()) %>%
                                                         add_row(PackageName = "dsBase") %>%
                                                         add_row(PackageName = "dsFreda"),
@@ -50,7 +49,7 @@ Set.ServerRequirements <- list(#--- Data frame containing names of required pack
                                                         add_row(FunctionName = "ExtractFromListDS", FunctionType = "assign"))
 
 # Save data in .rda-file and make it part of package
-use_data(Set.ServerRequirements, overwrite = TRUE)
+use_data(Set.SiteRequirements, overwrite = TRUE)
 
 
 #===============================================================================
@@ -63,24 +62,24 @@ use_data(Set.DSSettings, overwrite = TRUE)
 
 
 #===============================================================================
-# Template data frame: Server specifications
+# Template data frame: Site specifications
 #===============================================================================
 
-# Initiate tibble that holds credentials of participating servers
-ServerSpecifications <- tibble(ServerName = character(),
-                               URL = character(),
-                               ProjectName = character(),
-                               Token = character())
+# Initiate tibble that holds credentials of participating Sites
+SiteSpecifications <- tibble(SiteName = character(),
+                             URL = character(),
+                             ProjectName = character(),
+                             Token = character())
 
 # Add site "Sissy"
-ServerSpecifications <- add_row(ServerSpecifications,
-                                ServerName = "Sissi",
-                                URL = "https://Sissi/",
-                                ProjectName = "Project",
-                                Token = "1234567890")
+SiteSpecifications <- add_row(SiteSpecifications,
+                              SiteName = "Sissi",
+                              URL = "https://Sissi/",
+                              ProjectName = "Project",
+                              Token = "1234567890")
 
 # Save data in .rda-file and make it part of package
-use_data(ServerSpecifications, overwrite = TRUE)
+usethis::use_data(SiteSpecifications, overwrite = TRUE)
 
 
 #===============================================================================

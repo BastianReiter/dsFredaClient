@@ -6,11 +6,11 @@
 #'
 #' Linked to server-side \code{AGGREGATE} method \code{GetObjectMetaDataDS()}
 #'
-#' @param ObjectName \code{string} - Name of object on server
+#' @param ObjectName \code{string} - Name of object on Site server
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
-#' @return A \code{list} of server returns
+#' @return A \code{list} of Site returns
 #'
 #' @export
 #'
@@ -35,21 +35,21 @@ ds.GetObjectMetaData <- function(ObjectName,
 
 #-------------------------------------------------------------------------------
 
-  # Get object meta data from every server
+  # Get object meta data from every Site server
   ObjectMetaData <- DSI::datashield.aggregate(conns = DSConnections,
                                               expr = call("GetObjectMetaDataDS",
                                                           ObjectName.S = ObjectName),
                                               async = DS.async)
 
-  # Get logical vector indicating existence of object on servers
+  # Get logical vector indicating existence of object on Site servers
   ObjectExistence <- ObjectMetaData %>%
                           map_lgl(\(metadatalist) metadatalist$ObjectExists)
 
-  # Get names of all servers that host the object (so everywhere it exists)
-  EligibleServers <- names(DSConnections)[ObjectExistence]
+  # Get names of all Sites that host the object (so everywhere it exists)
+  EligibleSites <- names(DSConnections)[ObjectExistence]
 
-  # Add to output list: Meta data from any (first eligible) server that hosts the object in question
-  ObjectMetaData$FirstEligible <- if(!is.null(EligibleServers)) { ObjectMetaData[[first(EligibleServers)]] } else { NULL }
+  # Add to output list: Meta data from any (first eligible) Site that hosts the object in question
+  ObjectMetaData$FirstEligible <- if(!is.null(EligibleSites)) { ObjectMetaData[[first(EligibleSites)]] } else { NULL }
 
 #-------------------------------------------------------------------------------
   return(ObjectMetaData)

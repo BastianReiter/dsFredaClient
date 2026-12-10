@@ -2,7 +2,7 @@
 #' ds.GetRefinementReport
 #'
 #' `r lifecycle::badge("experimental")` \cr\cr
-#' Receive Refinement Reports from servers and create cumulated reporting objects.
+#' Receive Refinement Reports from sites and create cumulated reporting objects.
 #'
 #' Linked to server-side \code{AGGREGATE} method \code{GetReportingObjectDS()}
 #'
@@ -65,17 +65,17 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
 #===============================================================================
 # - OVERVIEW -
 #===============================================================================
-#   A)  Get RefinementReports from all servers
+#   A)  Get RefinementReports from all Sites
 #   B)  Rearrangement of LOG report objects
 #   C)  Compilation of COUNTER data
 #   D)  Compilation of DATA HARMONIZATION Reports and Monitors
 #-------------------------------------------------------------------------------
 
 #===============================================================================
-# A) Get RefinementReports from all servers
+# A) Get RefinementReports from all Sites
 #===============================================================================
 
-  # Get RefinementReport objects from servers
+  # Get RefinementReport objects from Sites
   RefinementReports <- DSI::datashield.aggregate(conns = DSConnections,
                                                expr = call("GetReportingObjectDS",
                                                            ObjectName.S = paste0(DataModelIdentifier, ".RefinementReport")),
@@ -99,7 +99,7 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
                         list_transpose() %>%
                         pluck("Process") %>%
                         map(\(X) as_tibble(X)) %>%
-                        list_rbind(names_to = "Server")
+                        list_rbind(names_to = "Site")
 
 
 #===============================================================================
@@ -113,16 +113,16 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
 # D 1) COUNTER SUMMARY on DATA SET level
 #-------------------------------------------------------------------------------
 
-  Counter.StageLevel.Servers <- RefinementReports %>%
-                                    map(\(ServerRefinementReport) ServerRefinementReport %>%
+  Counter.StageLevel.Sites <- RefinementReports %>%
+                                    map(\(SiteRefinementReport) SiteRefinementReport %>%
                                                                     pluck("Counter", "Extensive") %>%
                                                                     map(\(TableCounter) TableCounter %>% pluck("StageLevel")) %>%
                                                                     list_rbind(names_to = "Table")) %>%
-                                    list_rbind(names_to = "Server")
+                                    list_rbind(names_to = "Site")
 
-  Counter.StageLevel.Cumulated <- Counter.StageLevel.Servers %>%
+  Counter.StageLevel.Cumulated <- Counter.StageLevel.Sites %>%
                                       group_by(ProcessingStage, Table) %>%
-                                          summarize(Server = "All",
+                                          summarize(Site = "All",
                                                     across(starts_with("Count") & !CountLevel & !contains("Proportion"),
                                                            ~ sum(.x, na.rm = TRUE))) %>%
                                           mutate(CountRecords.Change.Proportion = case_when(CountRecords.Prior > 0 ~ CountRecords.Change / CountRecords.Prior,
@@ -133,14 +133,14 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
                                                                                                  .default = NA_real_))
 
   Counter.StageLevel <- Counter.StageLevel.Cumulated %>%
-                            bind_rows(Counter.StageLevel.Servers)
+                            bind_rows(Counter.StageLevel.Sites)
 
 
 # D 2) Create COUNTER SUMMARY views from Stage-level data
 #-------------------------------------------------------------------------------
 
   Counter.Summary <- Counter.StageLevel %>%
-                          select(Server,
+                          select(Site,
                                  ProcessingStage,
                                  Table,
                                  CountRecords.Change,
@@ -158,8 +158,8 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
                           mutate(ProcessingStage = str_remove_all(ProcessingStage, " ")) %>%
                           pivot_wider(names_from = ProcessingStage,
                                       names_glue = "{ProcessingStage}.{.value}",
-                                      values_from = !c(Server, ProcessingStage, Table)) %>%
-                          select(Server,
+                                      values_from = !c(Site, ProcessingStage, Table)) %>%
+                          select(Site,
                                  Table,
                                  Initial.CountRecords,
                                  Initial.CountRootSubjects,
@@ -193,18 +193,18 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
   # DATA-SET-LEVEL Counter summaries
   #---------------------------------
 
-  # First, get server-specific data set table counts from RefinementReports
+  # First, get Site-specific data set table counts from RefinementReports
   TableCount <- RefinementReports %>%
-                    map(\(ServerRefinementReport) ServerRefinementReport %>%
+                    map(\(SiteRefinementReport) SiteRefinementReport %>%
                                                           pluck("Counter", "Summary", "DataSetLevel") %>%
                                                           select(CountTables)) %>%
-                    list_rbind(names_to = "Server") %>%
+                    list_rbind(names_to = "Site") %>%
                     AddCumulativeRow()
 
   # Add table counts to Counter summary
   Counter.DataSetLevel <- Counter.Summary %>%
                               filter(Table == ".All") %>%
-                              left_join(TableCount, by = join_by(Server)) %>%
+                              left_join(TableCount, by = join_by(Site)) %>%
                               select(-Table) %>%
                               relocate(CountTables, .before = 2)
 
@@ -212,15 +212,15 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
 # D 3) Extensive COUNTER data on sub-stage-level (details), no cumulation necessary
 #-------------------------------------------------------------------------------
 
-  # Compile relevant COUNTER DETAILS data in cumulated data.frame (all servers, all tables) and then split into table-specific data.frames
+  # Compile relevant COUNTER DETAILS data in cumulated data.frame (all Sites, all tables) and then split into table-specific data.frames
   Counter.Details <- RefinementReports %>%
-                          map(\(ServerRefinementReport) ServerRefinementReport %>%
+                          map(\(SiteRefinementReport) SiteRefinementReport %>%
                                                           pluck("Counter", "Extensive") %>%
                                                           map(\(TableCounter) TableCounter %>% pluck("Details")) %>%
                                                           list_rbind(names_to = "Table")) %>%
-                          list_rbind(names_to = "Server") %>%
+                          list_rbind(names_to = "Site") %>%
                           select(Table,
-                                 Server,
+                                 Site,
                                  Timestamp,
                                  ProcessingStage,
                                  ProcessTopic,
@@ -233,9 +233,9 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
                                  CountSeedSubjects.Affected) %>%
                           filter(CountRecords.Removed > 0 | CountRecords.Added > 0) %>%
                           arrange(Timestamp) %>%
-                          split(.$Server) %>%
+                          split(.$Site) %>%
                               map(\(X) X %>%
-                                        select(-Server) %>%
+                                        select(-Site) %>%
                                         split(.$Table) %>%
                                             map(\(X) X %>% select(-Table)))
 
@@ -257,13 +257,13 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
 # E 1) Data Harmonization REPORTS on DATA-SET-LEVEL
 #-------------------------------------------------------------------------------
 
-  # Get all server-specific data-set-level data harmonization reports and row-bind them
-  DataHarmonization.Report.DataSetLevel.Servers <- RefinementReports %>%
+  # Get all Site-specific data-set-level data harmonization reports and row-bind them
+  DataHarmonization.Report.DataSetLevel.Sites <- RefinementReports %>%
                                                         map(\(X) X %>% pluck("DataHarmonization", "Reports", "DataSetLevel")) %>%
-                                                        list_rbind(names_to = "Server")
+                                                        list_rbind(names_to = "Site")
 
-  DataHarmonization.Report.DataSetLevel.Cumulated <- DataHarmonization.Report.DataSetLevel.Servers %>%
-                                                          summarize(Server = "All",
+  DataHarmonization.Report.DataSetLevel.Cumulated <- DataHarmonization.Report.DataSetLevel.Sites %>%
+                                                          summarize(Site = "All",
                                                                     CountAffectedTables = max(CountAffectedTables),
                                                                     CountTrackedFeatures = max(CountTrackedFeatures),
                                                                     across(starts_with("CountValues"), ~ sum(.x, na.rm = FALSE)),
@@ -272,20 +272,20 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
                                                                                                          CountValues.Harmonized / CountValues.Ineligible.Source))
 
   DataHarmonization.Report.DataSetLevel <- DataHarmonization.Report.DataSetLevel.Cumulated %>%
-                                                bind_rows(DataHarmonization.Report.DataSetLevel.Servers)
+                                                bind_rows(DataHarmonization.Report.DataSetLevel.Sites)
 
 
 # E 2) Data Harmonization REPORTS on TABLE-LEVEL
 #-------------------------------------------------------------------------------
 
-  # Get all server-specific table-level data harmonization reports and row-bind them
-  DataHarmonization.Report.TableLevel.Servers <- RefinementReports %>%
+  # Get all Site-specific table-level data harmonization reports and row-bind them
+  DataHarmonization.Report.TableLevel.Sites <- RefinementReports %>%
                                                       map(\(X) X %>% pluck("DataHarmonization", "Reports", "TableLevel")) %>%
-                                                      list_rbind(names_to = "Server")
+                                                      list_rbind(names_to = "Site")
 
-  DataHarmonization.Report.TableLevel.Cumulated <- DataHarmonization.Report.TableLevel.Servers %>%
+  DataHarmonization.Report.TableLevel.Cumulated <- DataHarmonization.Report.TableLevel.Sites %>%
                                                         group_by(Table) %>%
-                                                        summarize(Server = "All",
+                                                        summarize(Site = "All",
                                                                   CountTrackedFeatures = max(CountTrackedFeatures),
                                                                   across(starts_with("CountValues"), ~ sum(.x, na.rm = FALSE)),
                                                                   ProportionValues.Harmonized = ifelse(is.na(CountValues.Ineligible.Source) | CountValues.Ineligible.Source == 0,
@@ -293,7 +293,7 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
                                                                                                        CountValues.Harmonized / CountValues.Ineligible.Source))
 
   DataHarmonization.Report.TableLevel <- DataHarmonization.Report.TableLevel.Cumulated %>%
-                                              bind_rows(DataHarmonization.Report.TableLevel.Servers) %>%
+                                              bind_rows(DataHarmonization.Report.TableLevel.Sites) %>%
                                               split(.$Table) %>%
                                                   map(\(X) X %>% select(-Table))
 
@@ -301,24 +301,24 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
 # E 3) Data Harmonization REPORTS on FEATURE-LEVEL
 #-------------------------------------------------------------------------------
 
-  # Get all server-specific feature-level data harmonization reports and row-bind them
-  DataHarmonization.Report.FeatureLevel.Servers <- RefinementReports %>%
-                                                        map(\(ServerRefinementReport) ServerRefinementReport %>%
+  # Get all Site-specific feature-level data harmonization reports and row-bind them
+  DataHarmonization.Report.FeatureLevel.Sites <- RefinementReports %>%
+                                                        map(\(SiteRefinementReport) SiteRefinementReport %>%
                                                                                         pluck("DataHarmonization", "Reports", "FeatureLevel") %>%
                                                                                         list_rbind(names_to = "Table")) %>%
-                                                        list_rbind(names_to = "Server")
+                                                        list_rbind(names_to = "Site")
 
-  DataHarmonization.Report.FeatureLevel.Cumulated <- DataHarmonization.Report.FeatureLevel.Servers %>%
+  DataHarmonization.Report.FeatureLevel.Cumulated <- DataHarmonization.Report.FeatureLevel.Sites %>%
                                                           group_by(Table, Feature) %>%
-                                                              summarize(Server = "All",
+                                                              summarize(Site = "All",
                                                                         across(starts_with("Count"), ~ sum(.x, na.rm = TRUE))) %>%
                                                           ungroup() %>%
                                                           mutate(ProportionValues.Harmonized = case_when(is.na(CountValues.Ineligible.Source) | CountValues.Ineligible.Source == 0 ~ NA,
                                                                                                          .default = CountValues.Harmonized / CountValues.Ineligible.Source)) %>%
-                                                          relocate(Server, .before = 1)
+                                                          relocate(Site, .before = 1)
 
   DataHarmonization.Report.FeatureLevel <- DataHarmonization.Report.FeatureLevel.Cumulated %>%
-                                                bind_rows(DataHarmonization.Report.FeatureLevel.Servers) %>%
+                                                bind_rows(DataHarmonization.Report.FeatureLevel.Sites) %>%
                                                 split(.$Table) %>%
                                                     map(\(X) X %>%
                                                               select(-Table) %>%
@@ -329,25 +329,25 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
 # E 4) Data Harmonization REPORTS on VALUE-LEVEL
 #-------------------------------------------------------------------------------
 
-  # Get all server-specific value-level data harmonization reports and row-bind them
-  DataHarmonization.Report.ValueLevel.Servers <- RefinementReports %>%
-                                                      map(\(ServerRefinementReport) ServerRefinementReport %>%
+  # Get all Site-specific value-level data harmonization reports and row-bind them
+  DataHarmonization.Report.ValueLevel.Sites <- RefinementReports %>%
+                                                      map(\(SiteRefinementReport) SiteRefinementReport %>%
                                                                                       pluck("DataHarmonization", "Reports", "ValueLevel") %>%
                                                                                       list_rbind(names_to = "Table")) %>%
-                                                      list_rbind(names_to = "Server")
+                                                      list_rbind(names_to = "Site")
 
-  DataHarmonization.Report.ValueLevel.Cumulated <- DataHarmonization.Report.ValueLevel.Servers %>%
+  DataHarmonization.Report.ValueLevel.Cumulated <- DataHarmonization.Report.ValueLevel.Sites %>%
                                                         group_by(Table, Feature, Value.Source) %>%
-                                                            arrange(desc(IsOccurring), .by_group = TRUE) %>%      # Make sure that a server-specific row can be on top, where 'IsOccurring' is TRUE
-                                                            summarize(Server = "All",
+                                                            arrange(desc(IsOccurring), .by_group = TRUE) %>%      # Make sure that a Site-specific row can be on top, where 'IsOccurring' is TRUE
+                                                            summarize(Site = "All",
                                                                       Count = sum(Count, na.rm = TRUE),
                                                                       across(!Count, ~ .x[1])) %>%      # Take first row in group for all columns other than 'Count'
-                                                                                                        # Note: This assumes that different harmonization results for different Servers are not possible. Possibly needs to be adjusted if non-deterministic data remediation methods are applied in the future.
+                                                                                                        # Note: This assumes that different harmonization results for different Sites are not possible. Possibly needs to be adjusted if non-deterministic data remediation methods are applied in the future.
                                                         ungroup() %>%
-                                                        relocate(Server, .before = 1)
+                                                        relocate(Site, .before = 1)
 
   DataHarmonization.Report.ValueLevel <- DataHarmonization.Report.ValueLevel.Cumulated %>%
-                                              bind_rows(DataHarmonization.Report.ValueLevel.Servers) %>%
+                                              bind_rows(DataHarmonization.Report.ValueLevel.Sites) %>%
                                               split(.$Table) %>%
                                                     map(\(X) X %>%
                                                               select(-Table) %>%
@@ -361,32 +361,32 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
 # E 5) Full Value Sets for all harmonization stages (Source, Remediated, Recoded, Final)
 #-------------------------------------------------------------------------------
 
-  DataHarmonization.ValueSets.Servers <- RefinementReports %>%
-                                              map(\(ServerRefinementReport) ServerRefinementReport %>%
+  DataHarmonization.ValueSets.Sites <- RefinementReports %>%
+                                              map(\(SiteRefinementReport) SiteRefinementReport %>%
                                                                               pluck("DataHarmonization", "Reports", "ValueSets") %>%
                                                                               map(\(TableValueSets) TableValueSets %>%
                                                                                                         map(\(FeatureValueSet) FeatureValueSet %>%
                                                                                                                                     list_rbind(names_to = "HarmonizationStage")) %>%
                                                                                                         list_rbind(names_to = "Feature")) %>%
                                                                               list_rbind(names_to = "Table")) %>%
-                                              list_rbind(names_to = "Server")
+                                              list_rbind(names_to = "Site")
 
-  DataHarmonization.ValueSets.Cumulated <- DataHarmonization.ValueSets.Servers %>%
+  DataHarmonization.ValueSets.Cumulated <- DataHarmonization.ValueSets.Sites %>%
                                                 group_by(Table, Feature, HarmonizationStage, Value) %>%
                                                     arrange(desc(IsOccurring), .by_group = TRUE) %>%
-                                                    summarize(Server = "All",
+                                                    summarize(Site = "All",
                                                               across(c(IsOccurring, IsEligible), ~ .x[1]),
                                                               Count = sum(Count, na.rm = TRUE)) %>%
                                                 group_by(Table, Feature, HarmonizationStage) %>%
                                                     mutate(Proportion = { if (sum(Count, na.rm = TRUE) == 0) { NA } else { Count / sum(Count, na.rm = TRUE) } }) %>%
                                                 ungroup() %>%
-                                                relocate(Server, .before = 1)
+                                                relocate(Site, .before = 1)
 
   DataHarmonization.ValueSets <- DataHarmonization.ValueSets.Cumulated %>%
-                                      bind_rows(DataHarmonization.ValueSets.Servers) %>%
-                                      split(.$Server) %>%
+                                      bind_rows(DataHarmonization.ValueSets.Sites) %>%
+                                      split(.$Site) %>%
                                                     map(\(X) X %>%
-                                                              select(-Server) %>%
+                                                              select(-Site) %>%
                                                               split(.$Table) %>%
                                                                   map(\(X) X %>%
                                                                             select(-Table) %>%
@@ -400,28 +400,28 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
 # E 6) Data Harmonization MONITORS on TABLE-LEVEL
 #-------------------------------------------------------------------------------
 
-  # Get all server-specific table-level data harmonization monitors and row-bind them
-  DataHarmonization.Monitor.TableLevel.Servers <- RefinementReports %>%
-                                                      map(\(ServerRefinementReport) ServerRefinementReport %>%
+  # Get all Site-specific table-level data harmonization monitors and row-bind them
+  DataHarmonization.Monitor.TableLevel.Sites <- RefinementReports %>%
+                                                      map(\(SiteRefinementReport) SiteRefinementReport %>%
                                                                                       pluck("DataHarmonization", "Monitors", "TableLevel") %>%
                                                                                       list_rbind(names_to = "Table")) %>%
-                                                      list_rbind(names_to = "Server")
+                                                      list_rbind(names_to = "Site")
 
-  DataHarmonization.Monitor.TableLevel.Cumulated <- DataHarmonization.Monitor.TableLevel.Servers %>%
+  DataHarmonization.Monitor.TableLevel.Cumulated <- DataHarmonization.Monitor.TableLevel.Sites %>%
                                                         group_by(Table, Eligibility) %>%
-                                                            summarize(Server = "All",
+                                                            summarize(Site = "All",
                                                                       across(starts_with("Count"), ~ sum(.x))) %>%
                                                             mutate(across(starts_with("Count."), ~ { if (sum(.x) == 0) NA else .x / sum(.x) },
                                                                           .names = "Proportion.{.col}")) %>%      # Create proportional value columns
                                                             rename_with(~ str_replace(.x, ".Count.", "."), starts_with("Proportion.")) %>%
                                                         ungroup() %>%
-                                                        relocate(Server, .before = 1)
+                                                        relocate(Site, .before = 1)
 
   DataHarmonization.Monitor.TableLevel <- DataHarmonization.Monitor.TableLevel.Cumulated %>%
-                                              bind_rows(DataHarmonization.Monitor.TableLevel.Servers) %>%
-                                              split(.$Server) %>%
+                                              bind_rows(DataHarmonization.Monitor.TableLevel.Sites) %>%
+                                              split(.$Site) %>%
                                                   map(\(X) X %>%
-                                                            select(-Server) %>%
+                                                            select(-Site) %>%
                                                             split(.$Table) %>%
                                                                 map(\(X) X %>% select(-Table)))
 
@@ -429,28 +429,28 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
 # E 7) Data Harmonization MONITORS on FEATURE-LEVEL
 #-------------------------------------------------------------------------------
 
-  # Get all server-specific feature-level data harmonization monitors and row-bind them
-  DataHarmonization.Monitor.FeatureLevel.Servers <- RefinementReports %>%
-                                                        map(\(ServerRefinementReport) ServerRefinementReport %>%
+  # Get all Site-specific feature-level data harmonization monitors and row-bind them
+  DataHarmonization.Monitor.FeatureLevel.Sites <- RefinementReports %>%
+                                                        map(\(SiteRefinementReport) SiteRefinementReport %>%
                                                                                         pluck("DataHarmonization", "Monitors", "FeatureLevel") %>%
                                                                                         list_rbind(names_to = "Table")) %>%
-                                                        list_rbind(names_to = "Server")
+                                                        list_rbind(names_to = "Site")
 
-  DataHarmonization.Monitor.FeatureLevel.Cumulated <- DataHarmonization.Monitor.FeatureLevel.Servers %>%
+  DataHarmonization.Monitor.FeatureLevel.Cumulated <- DataHarmonization.Monitor.FeatureLevel.Sites %>%
                                                           group_by(Table, Feature, Eligibility) %>%
-                                                              summarize(Server = "All",
+                                                              summarize(Site = "All",
                                                                         across(starts_with("Count"), ~ sum(.x))) %>%
                                                               mutate(across(starts_with("Count."), ~ { if (sum(.x) == 0) NA else .x / sum(.x) },
                                                                             .names = "Proportion.{.col}")) %>%      # Create proportional value columns
                                                               rename_with(~ str_replace(.x, ".Count.", "."), starts_with("Proportion.")) %>%
                                                           ungroup() %>%
-                                                          relocate(Server, .before = 1)
+                                                          relocate(Site, .before = 1)
 
   DataHarmonization.Monitor.FeatureLevel <- DataHarmonization.Monitor.FeatureLevel.Cumulated %>%
-                                                bind_rows(DataHarmonization.Monitor.FeatureLevel.Servers) %>%
-                                                    split(.$Server) %>%
+                                                bind_rows(DataHarmonization.Monitor.FeatureLevel.Sites) %>%
+                                                    split(.$Site) %>%
                                                     map(\(X) X %>%
-                                                              select(-Server) %>%
+                                                              select(-Site) %>%
                                                               split(.$Table) %>%
                                                                   map(\(X) X %>%
                                                                             select(-Table) %>%
@@ -461,26 +461,26 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
 # E 8) Data Harmonization MONITORS on VALUE-LEVEL
 #-------------------------------------------------------------------------------
 
-  # Get all server-specific value-level data harmonization monitors and row-bind them
-  DataHarmonization.Monitor.ValueLevel.Servers <- RefinementReports %>%
-                                                      map(\(ServerRefinementReport) ServerRefinementReport %>%
+  # Get all Site-specific value-level data harmonization monitors and row-bind them
+  DataHarmonization.Monitor.ValueLevel.Sites <- RefinementReports %>%
+                                                      map(\(SiteRefinementReport) SiteRefinementReport %>%
                                                                                       pluck("DataHarmonization", "Monitors", "ValueLevel") %>%
                                                                                       list_rbind(names_to = "Table")) %>%
-                                                      list_rbind(names_to = "Server")
+                                                      list_rbind(names_to = "Site")
 
-  DataHarmonization.Monitor.ValueLevel.Cumulated <- DataHarmonization.Monitor.ValueLevel.Servers %>%
+  DataHarmonization.Monitor.ValueLevel.Cumulated <- DataHarmonization.Monitor.ValueLevel.Sites %>%
                                                         group_by(Table, Feature, Value.Source) %>%
-                                                            arrange(desc(IsOccurring), .by_group = TRUE) %>%      # Make sure that a server-specific row can be on top where 'IsOccurring' is TRUE
-                                                            summarize(Server = "All",
+                                                            arrange(desc(IsOccurring), .by_group = TRUE) %>%      # Make sure that a Site-specific row can be on top where 'IsOccurring' is TRUE
+                                                            summarize(Site = "All",
                                                                       across(!starts_with("Count"), ~ .x[1]),      # Take first row in group for all columns other than the ones starting with 'Count'
-                                                                                                                   # Note: This assumes that different harmonization paths for different Servers are not possible. Possibly needs to be adjusted if non-deterministic data remediation methods are applied in the future.
+                                                                                                                   # Note: This assumes that different harmonization paths for different Sites are not possible. Possibly needs to be adjusted if non-deterministic data remediation methods are applied in the future.
                                                                       across(starts_with("Count"), ~ sum(.x, na.rm = TRUE))) %>%
                                                         ungroup() %>%
-                                                        relocate(Server, .before = 1)
+                                                        relocate(Site, .before = 1)
 
   DataHarmonization.Monitor.ValueLevel <- DataHarmonization.Monitor.ValueLevel.Cumulated %>%
-                                              bind_rows(DataHarmonization.Monitor.ValueLevel.Servers) %>%
-                                              group_by(Server, Table) %>%
+                                              bind_rows(DataHarmonization.Monitor.ValueLevel.Sites) %>%
+                                              group_by(Site, Table) %>%
                                                   arrange(Feature,
                                                           desc(IsOccurring),
                                                           desc(IsEligible.Source),
@@ -488,9 +488,9 @@ ds.GetRefinementReport <- function(FREDAModulePointer = NULL,
                                                           Value.Source,
                                                           .by_group = TRUE) %>%
                                               ungroup() %>%
-                                              split(.$Server) %>%
+                                              split(.$Site) %>%
                                                   map(\(X) X %>%
-                                                            select(-Server) %>%
+                                                            select(-Site) %>%
                                                             split(.$Table) %>%
                                                                 map(\(X) X %>% select(-Table)))
 

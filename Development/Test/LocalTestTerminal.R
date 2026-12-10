@@ -41,7 +41,7 @@ options(datashield.errors.print = TRUE)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Establish Connections to virtual servers using dsCCPhosClient::ConnectToVirtualCCP()
+# Establish Connections to virtual Site servers using dsCCPhosClient::ConnectToVirtualCCP()
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #TestData <- readRDS("../dsCCPhos/Development/Data/RealData/CCPRealData_Frankfurt.rds")
@@ -87,8 +87,8 @@ TestData <- readRDS("../Data/CCP/CCPTestData2024.rds")
 
 CCPConnections <- dsCCPhosClient::ConnectToVirtualCCP(CCPData = TestData,
                                                       AddedDsPackages = "dsTidyverse",
-                                                      NumberOfServers = 3,
-                                                      NumberOfPatientsPerServer = 1000)
+                                                      NumberOfSites = 3,
+                                                      NumberOfPatientsPerSite = 1000)
                                                       #Resources = list(TestResource = TestResource))
 
 
@@ -96,10 +96,10 @@ CCPConnections <- dsCCPhosClient::ConnectToVirtualCCP(CCPData = TestData,
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Check server requirements using dsCCPhosClient::CheckServerRequirements()
+# Check Site server requirements using dsCCPhosClient::CheckSiteRequirements()
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-dsCCPhosClient::CheckServerRequirements()
+dsCCPhosClient::CheckSiteRequirements()
 
 
 # datashield.pkg_status(conns = CCPConnections)
@@ -108,36 +108,36 @@ dsCCPhosClient::CheckServerRequirements()
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load Source Data Set (SDS) from Opal data base to R sessions on servers
+# Load Source Data Set (SDS) from Opal data base to R sessions on Site servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-dsCCPhosClient::CCP.LoadSourceDataSet(ServerSpecifications = NULL)
+dsCCPhosClient::CCP.LoadSourceDataSet(SiteSpecifications = NULL)
 
 
 #Test <- DSLite::getDSLiteData(CCPConnections, "CCP.SourceDataSet")
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Optionally load additional data from a Resource to R sessions on servers
+# Optionally load additional data from a Resource to R sessions on Site servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# List all resources at servers
+# List all resources at Site servers
 DSI::datashield.resources(conns = CCPConnections)
 
 # Status/Accessibility of a specific resource
 DSI::datashield.resource_status(conns = CCPConnections,
                                 resource = "TestResource")
 
-# We know that there is a resource (class 'resource') on the servers pointing to a local csv-file
+# We know that there is a resource (class 'resource') on the Site servers pointing to a local csv-file
 # Note: Currently, if unknown, there is no way to find out from client-side what exactly a specific resource points at (CSV, DB, Computational resource...)
-# First step is to create a 'ResourceClient' on the servers to handle the resource:
+# First step is to create a 'ResourceClient' on the Site servers to handle the resource:
 
 DSI::datashield.assign.resource(conns = CCPConnections,
                                 symbol = "TestResourceClient",
                                 resource = "TestResource")
 
-# The first step requires a suitable 'ResourceResolver' to be registered on the servers. For csv-files this is already given by loading the 'resourcer' package.
+# The first step requires a suitable 'ResourceResolver' to be registered on the Site servers. For csv-files this is already given by loading the 'resourcer' package.
 
-# Then we can actually load the data of the resource into the server R session by calling 'as.resource.data.frame' on it
+# Then we can actually load the data of the resource into the Site server R session by calling 'as.resource.data.frame' on it
 datashield.assign.expr(conns = CCPConnections,
                        symbol = "TestDataFrame",
                        expr = quote(as.resource.data.frame(TestResourceClient,
@@ -151,7 +151,7 @@ datashield.assign.expr(conns = CCPConnections,
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 SDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.SourceDataSet",
-                                    Module = "CCP",
+                                    FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
                                     Stage = "Source")
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -161,7 +161,7 @@ SDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.SourceDataSet",
 # SDSValidationReports <- ds.GetSDSValidationReport()
 
 # ValidationSummaries <- SDSValidationReports %>%
-#                             map(function(Server)
+#                             map(function(Site)
 #                                 {
 #                                     map()
 #                                 })summary(report))
@@ -173,7 +173,7 @@ SDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.SourceDataSet",
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Optionally: Draw random sample from Source Data Set on servers
+# Optionally: Draw random sample from Source Data Set on Site servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 dsCCPhosClient::ds.CCP.DrawSample(SourceDataSetName = "CCP.SourceDataSet",
@@ -192,21 +192,21 @@ dsCCPhosClient::ds.CCP.DrawSample(SourceDataSetName = "CCP.SourceDataSet",
 
 # Transform Source Data Set (SDS) into Refined Data Set (RDS) (using default settings)
 ds.RefineData(SourceDataSetName = "CCP.SourceDataSet",
-              Module = "CCP",
+              FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
               OutputName = "CCP.RefinementOutput")
 
 RDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.RefinedDataSet",
-                                    Module = "CCP",
+                                    FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
                                     Stage = "Refined")
 
-# Integrated in ds.RefineData: Make tables from Refined Data Set directly addressable by unpacking them into R server session
+# Integrated in ds.RefineData: Make tables from Refined Data Set directly addressable by unpacking them into Site R server session
 # ds.UnpackRefinedDataSet(RefinedDataSetName = "RefinedDataSet")
 
 # Get Refinement reports
-RefinementReport <- ds.GetRefinementReport()
+RefinementReport <- ds.GetRefinementReport(FREDAModulePointer = "dsCCPhos::FREDAModule.CCP")
 
-FredaGUI::Widget.RefinementReport(Module = "CCP",
-                                RefinementReport = RefinementReport)
+dsFredaGUI::ds.Widget.RefinementReport(RefinementReport = RefinementReport,
+                                       FREDAModulePointer = "dsCCPhos::FREDAModule.CCP")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -256,7 +256,7 @@ plot_ly(data = filter(PlotData, Feature == "UICCStage")$data[[1]],
 
 # Run ds.EnrichData
 dsCCPhosClient::ds.CCP.EnrichData(RefinedDataSetName = "CCP.RefinedDataSet",
-                                   OutputName = "CCP.EnrichmentOutput")
+                                  OutputName = "CCP.EnrichmentOutput")
 
 EDSTableCheck <- ds.GetDataSetCheck(DataSetName = "EnrichedDataSet")
 
@@ -264,22 +264,22 @@ EDSTableCheck <- ds.GetDataSetCheck(DataSetName = "EnrichedDataSet")
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Get overview of objects in server workspaces
+# Get overview of objects in Site server workspaces
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# - Using dsCCPhosClient::GetServerWorkspaceInfo() and dsCCPhosClient::ds.GetObjectMetaData()
+# - Using dsCCPhosClient::GetSiteWorkspaceInfo() and dsCCPhosClient::ds.GetObjectMetaData()
 #-------------------------------------------------------------------------------
 
 # Collect comprehensive information about all workspace objects
-ServerWorkspaceInfo <- GetServerWorkspaceInfo()
+SiteWorkspaceInfo <- GetSiteWorkspaceInfo()
 
-# Overview of all objects in server R sessions
-View(ServerWorkspaceInfo$Overview$All)
+# Overview of all objects in Site server R sessions
+View(SiteWorkspaceInfo$Overview$All)
 
-# Detailed meta data of a particular object (also part of ServerWorkspaceInfo)
+# Detailed meta data of a particular object (also part of SiteWorkspaceInfo)
 ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "RDS_Patient")
 
 # Explore Object meta data: Structural overview
-View(ObjectMetaData$ServerA$Structure)
+View(ObjectMetaData$SiteA$Structure)
 
 # Get type of feature 'PatientID'
 ObjectMetaData$FirstEligible$DataTypes["PatientID"]
@@ -322,27 +322,27 @@ CohortDescription <- ds.GetCohortDescription(DataSetName = "EnrichedDataSet",
 PatientCount_TimeSeries <- DisplayTimeSeries(TimeSeriesData = CohortDescription$CohortSize_OverTime,
                                              TimePointFeature = DiagnosisYear,
                                              ValueFeature = PatientCount,
-                                             GroupingFeature = Server,
+                                             GroupingFeature = Site,
                                              IncludeMissingTimePoints = TRUE)
 
 Plot <- CohortDescription$CohortSize_OverTime %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = DiagnosisYear,
                            YFeature = PatientCount,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 
 Plot <- CohortDescription$GenderDistribution %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = Gender,
                            YFeature = N,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 Plot <- CohortDescription$AgeDistribution %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = AgeGroup,
                            YFeature = N,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 
 
@@ -415,25 +415,25 @@ Test <- ds.GetFrequencyTable(TableName = "EDS_Diagnosis",
                              MaxNumberCategories = 20)
 
 RelativeFrequencies <- Test$RelativeFrequencies %>%
-                            mutate(across(-Server, ~ paste0("(", round(.x * 100, 0), "%)")))
+                            mutate(across(-Site, ~ paste0("(", round(.x * 100, 0), "%)")))
 
 TableData <- Test$AbsoluteFrequencies %>%
                   mutate(across(everything(), as.character)) %>%
                   bind_rows(RelativeFrequencies) %>%
-                  group_by(Server) %>%
+                  group_by(Site) %>%
                       summarize(across(everything(), ~ paste0(.x, collapse = "  ")))
 
 
 library(ggplot2)
 
 PlotData <- Test$AbsoluteFrequencies %>%
-                pivot_longer(cols = -Server,
+                pivot_longer(cols = -Site,
                              names_to = "Value",
                              values_to = "AbsoluteFrequency") %>%
-                filter(Server != "All")
+                filter(Site != "All")
 
 Plot <- ggplot(data = as.data.frame(PlotData),
-               mapping = aes(fill = Server,
+               mapping = aes(fill = Site,
                              x = Value,
                              y = AbsoluteFrequency)) +
             geom_bar(position = "stack",
@@ -442,7 +442,7 @@ Plot <- ggplot(data = as.data.frame(PlotData),
 Plot <- MakeColumnPlot(DataFrame = PlotData,
                        XFeature = Value,
                        YFeature = AbsoluteFrequency,
-                       GroupingFeature = Server)
+                       GroupingFeature = Site)
 
 
 
@@ -461,7 +461,7 @@ ds.mean(x = "EDS_Patients$PatientAgeAtDiagnosis",
 
 MetaData_EDS_Patients <- ds.GetObjectMetaData(ObjectName = "EDS_Patients")
 
-View(MetaData_EDS_Patients$ServerA$ContentOverview)
+View(MetaData_EDS_Patients$SiteA$ContentOverview)
 
 
 SampleStatistics <- ds.GetSampleStatistics(TableName = "EDS_Patients",
@@ -471,9 +471,9 @@ SampleStatistics <- ds.GetSampleStatistics(TableName = "EDS_Patients",
 TestPlot <- MakeBoxPlot(SampleStatistics = SampleStatistics,
                         AxisTitle_y = "Patient age at diagnosis",
                         FillPalette = c("All" = CCPhosColors$MediumGrey,
-                                        "ServerA" = CCPhosColors$Primary,
-                                        "ServerB" = CCPhosColors$Secondary,
-                                        "ServerC" = CCPhosColors$Tertiary))
+                                        "SiteA" = CCPhosColors$Primary,
+                                        "SiteB" = CCPhosColors$Secondary,
+                                        "SiteC" = CCPhosColors$Tertiary))
 
 TestPlot
 
@@ -489,7 +489,7 @@ TestPlot
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Log out from all servers
+# Log out from all Site servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 DSI::datashield.logout(CCPConnections)

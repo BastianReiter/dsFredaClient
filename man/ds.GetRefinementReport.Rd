@@ -41,7 +41,7 @@ A \code{list} of the following structure:
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \cr\cr
-Receive Refinement Reports from servers and create cumulated reporting objects.
+Receive Refinement Reports from sites and create cumulated reporting objects.
 }
 \details{
 Linked to server-side \code{AGGREGATE} method \code{GetReportingObjectDS()}

@@ -74,16 +74,16 @@ ds.GetTTEModel <- function(TableName,
                                         DSConnections = DSConnections,
                                         DS.async = DS.async)
 
-  if (is.null(TableMetaData$FirstEligible$Class)) { stop("Error: The referred table object does not seem to exist on any server.", call. = FALSE)}
+  if (is.null(TableMetaData$FirstEligible$Class)) { stop("Error: The referred table object does not seem to exist on any site server.", call. = FALSE)}
   if (TableMetaData$FirstEligible$Class != "data.frame") { stop("Error: The referred table object does not seem to be a data.frame.", call. = FALSE)}
 
 
 #-------------------------------------------------------------------------------
-# Server returns
+# Site returns
 #-------------------------------------------------------------------------------
 
-  # ServerReturns: Obtain survival model for each server calling dsCCPhos::GetSurvModelDS()
-  ServerReturns <- DSI::datashield.aggregate(conns = DSConnections,
+  # SiteReturns: Obtain survival model for each Site calling dsCCPhos::GetSurvModelDS()
+  SiteReturns <- DSI::datashield.aggregate(conns = DSConnections,
                                              expr = call("GetTTEModelDS",
                                                          TableName.S = TableName,
                                                          TimeFeature.S = TimeFeature,
@@ -96,11 +96,11 @@ ds.GetTTEModel <- function(TableName,
                                              async = DS.async)
 
 #-------------------------------------------------------------------------------
-# Create separate life tables from server returns
+# Create separate life tables from Site returns
 #-------------------------------------------------------------------------------
 
-  LifeTables.Separate <- ServerReturns %>%
-                            imap(function(Model, servername)
+  LifeTables.Separate <- SiteReturns %>%
+                            imap(function(Model, sitename)
                                  {
                                       summary(object = Model,
                                               times = seq(from = floor(min(Model$time)),
@@ -110,13 +110,13 @@ ds.GetTTEModel <- function(TableName,
                                  })
 
 #-------------------------------------------------------------------------------
-# Create cumulated life table from server-specific life tables
+# Create cumulated life table from Site-specific life tables
 #-------------------------------------------------------------------------------
 
   LifeTable.Cumulated <- LifeTables.Separate %>%
-                              list_rbind(names_to = "Server") %>%
+                              list_rbind(names_to = "Site") %>%
                               group_by(time, strata) %>%
-                                  summarize(Server = "All",
+                                  summarize(Site = "All",
                                             n.risk = sum(n.risk),
                                             n.event = sum(n.event),
                                             n.censor = sum(n.censor))

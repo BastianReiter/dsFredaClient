@@ -57,28 +57,28 @@ Credentials <- Credentials %>%
                                            "Hannover"
                                            ))
 
-# Establish connection to servers using convenience function 'dsCCPhosClient::ConnectToCCP()'
+# Establish connection to Site servers using convenience function 'dsCCPhosClient::ConnectToCCP()'
 CCPConnections <- ConnectToCCP(CCPSiteSpecifications = Credentials)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Check server requirements using dsCCPhosClient::CheckServerRequirements()
+# Check Site server requirements using dsCCPhosClient::CheckSiteRequirements()
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-ServerRequirements <- CheckServerRequirements(CCPSiteSpecifications = Credentials,
-                                              DataSources = CCPConnections)
+SiteRequirements <- CheckSiteRequirements(CCPSiteSpecifications = Credentials,
+                                          DataSources = CCPConnections)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load Source Data Set (SDS) from Opal data base to R sessions on servers
+# Load Source Data Set (SDS) from Opal data base to R sessions on Site servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Messages <- LoadSourceDataSet(CCPSiteSpecifications = Credentials,
-                           DataSources = CCPConnections)
+                              DataSources = CCPConnections)
 
 
 # Collect comprehensive information about all workspace objects
-ServerWorkspaceInfo <- GetServerWorkspaceInfo(DataSources = CCPConnections)
+SiteWorkspaceInfo <- GetSiteWorkspaceInfo(DataSources = CCPConnections)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -89,7 +89,7 @@ SDSTableCheck <- ds.CheckSDSTables(DataSources = CCPConnections)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# OPTIONAL: Get random samples from Source Data Set on servers for easier testing
+# OPTIONAL: Get random samples from Source Data Set on Site servers for easier testing
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ds.DrawSample(SourceDataSetName = "SourceDataSet",
@@ -108,7 +108,7 @@ ds.DrawSample(SourceDataSetName = "SourceDataSet",
 ds.RefineData(DataSources = CCPConnections)
 
 
-# Make tables from Refined Data Set directly addressable by unpacking them into R server session
+# Make tables from Refined Data Set directly addressable by unpacking them into Site R server session
 Messages <- ds.UnpackRefinedDataSet(RefinedDataSetName = "RefinedDataSet",
                                     DataSources = CCPConnections)
 
@@ -126,24 +126,24 @@ Messages <- ds.EnrichData(RefinedDataSetName = "RefinedDataSet",
                            DataSources = CCPConnections)
 
 
-# Make tables from Enriched Data Set directly addressable by unpacking them into R server session
+# Make tables from Enriched Data Set directly addressable by unpacking them into Site R server session
 Messages <- ds.UnpackEnrichedDataSet(EnrichedDataSetName = "EnrichedDataSet",
                                       DataSources = CCPConnections)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Get overview of objects in server workspaces
+# Get overview of objects in Site server workspaces
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# - Using dsCCPhosClient::GetServerWorkspaceInfo() and dsCCPhosClient::ds.GetObjectMetaData()
+# - Using dsCCPhosClient::GetSiteWorkspaceInfo() and dsCCPhosClient::ds.GetObjectMetaData()
 #-------------------------------------------------------------------------------
 
 # Collect comprehensive information about all workspace objects
-ServerWorkspaceInfo <- GetServerWorkspaceInfo(DataSources = CCPConnections)
+SiteWorkspaceInfo <- GetSiteWorkspaceInfo(DataSources = CCPConnections)
 
-# Overview of all objects in server R sessions
-View(ServerWorkspaceInfo$Overview)
+# Overview of all objects in Site server R sessions
+View(SiteWorkspaceInfo$Overview)
 
-# Detailed meta data of a particular object (also part of ServerWorkspaceInfo)
+# Detailed meta data of a particular object (also part of SiteWorkspaceInfo)
 ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "EDS_Patients",
                                        DataSources = CCPConnections)
 
@@ -184,7 +184,7 @@ Test <- ds.GetTTEModel(DataSources = CCPConnections,
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Log out from all servers
+# Log out from all Site servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 DSI::datashield.logout(CCPConnections)

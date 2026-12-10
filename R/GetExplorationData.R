@@ -27,7 +27,7 @@ GetExplorationData <- function(OrderList = NULL,
   #                                     "PatientAgeAtDiagnosis",
   #                                     "TNM.T"))
   # OrderList <- NULL
-  # InputWorkspaceInfo <- ServerWorkspaceInfo
+  # InputWorkspaceInfo <- SiteWorkspaceInfo
   # TableSelection <- c("CCP.EDS.Diagnosis",
   #                     "CCP.EDS.DiseaseCourse",
   #                     "CCP.EDS.Events",

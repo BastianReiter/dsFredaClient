@@ -38,7 +38,7 @@ A \code{list} containing compiled meta data about table:
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} \cr\cr
-Check out a table (\code{data.frame} or \code{tibble}) on servers and return informative meta data.
+Check out a table (\code{data.frame} or \code{tibble}) on site servers and return informative meta data.
 }
 \details{
 Linked to server-side AGGREGATE method \code{GetTableCheckDS()}

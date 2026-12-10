@@ -45,16 +45,16 @@
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# ServerSpecifications.rda
+# SiteSpecifications.rda
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#' Template of a data.frame containing server-specific login credentials and project names being passed to \code{\link{ConnectToCCP}}.
+#' Template of a data.frame containing Site-specific login credentials and project names being passed to \code{\link{ConnectToCCP}}.
 #'
 #' data.frame with four columns
-#' \itemize{\item{ServerName}
+#' \itemize{\item{SiteName}
 #'          \item{URL}
 #'          \item{ProjectName}
 #'          \item{Token}}
 #'
 #' @author Bastian Reiter
-"ServerSpecifications"
+"SiteSpecifications"

@@ -28,13 +28,13 @@ ds.RefineData(
 )
 }
 \arguments{
-\item{SourceDataSetName}{\code{character} - Name of Source Data Set object (list) on server - Default: '\if{html}{\out{<DataModelIdentifier>}}.SourceDataSet'}
+\item{SourceDataSetName}{\code{character} - Name of Source Data Set object (list) at site - Default: '\if{html}{\out{<DataModelIdentifier>}}.SourceDataSet'}
 
 \item{FREDAModulePointer}{\code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
 
 \item{DataModelIdentifier}{Optional \code{string} - Used for prefix in table names (e.g. 'CCP' / 'P21'). If this is NULL, the string is taken from the FREDA Module.}
 
-\item{OutputName}{\code{character} - Name of output object to be assigned on server - Default: '\if{html}{\out{<DataModelIdentifier>}}.RefinementOutput'}
+\item{OutputName}{\code{character} - Name of output object to be assigned at site - Default: '\if{html}{\out{<DataModelIdentifier>}}.RefinementOutput'}
 
 \item{Profile.RefinementProcess}{\code{string} - "Default"}
 
@@ -62,7 +62,7 @@ ds.RefineData(
 
 \item{UnpackRefinedDataSet}{\code{logical} - Indicating whether the Refined Data Set \code{list} should be unpacked so that tables \code{data.frames} are directly accessible - Default: \code{TRUE}}
 
-\item{RunSeparately}{\code{logical} - Indicating whether \code{RefineDataDS()} should be run separately for each server. This can be done for testing purposes or if timeout issues arise. - Default: \code{FALSE}}
+\item{RunSeparately}{\code{logical} - Indicating whether \code{RefineDataDS()} should be run separately for each site server. This can be done for testing purposes or if timeout issues arise. - Default: \code{FALSE}}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 
@@ -73,7 +73,7 @@ Messages
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}} \cr\cr
-Triggers transformation of Source Data Set (SDS) into Refined Data Set (RDS) on servers.
+Triggers transformation of Source Data Set (SDS) into Refined Data Set (RDS) at sites.
 }
 \details{
 Linked to server-side ASSIGN methods \code{RefineDataDS()} and \code{ExtractFromListDS()}

@@ -2,11 +2,11 @@
 #' ds.GetObjectStatus
 #'
 #' `r lifecycle::badge("stable")` \cr\cr
-#' Checks if an object exists on every server in a valid form and returns appropriate messages.
+#' Checks if an object exists on every Site server in a valid form and returns appropriate messages.
 #'
 #' Linked to server-side \code{AGGREGATE} method \code{GetObjectStatusDS()}
 #'
-#' @param ObjectName \code{string} - Name of object on server
+#' @param ObjectName \code{string} - Name of object on Site server
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{flag} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -36,7 +36,7 @@ ds.GetObjectStatus <- function(ObjectName,
 #-------------------------------------------------------------------------------
 
 #-------------------------------------------------------------------------------
-# Call GetObjectStatusDS() on every server
+# Call GetObjectStatusDS() on every Site server
 #-------------------------------------------------------------------------------
 
   ObjectStatus <- DSI::datashield.aggregate(conns = DSConnections,
@@ -72,16 +72,16 @@ ds.GetObjectStatus <- function(ObjectName,
   		}
   }
 
-  # Return message in case non-null object has been created on all servers
-  MessageExistence <- MakeFunctionMessage(Text = paste0("The object '", ObjectName, "' has been created on all specified servers."),
+  # Return message in case non-null object has been created on all Site servers
+  MessageExistence <- MakeFunctionMessage(Text = paste0("The object '", ObjectName, "' has been created on all specified Site servers."),
                                           IsClassSuccess = TRUE)
 
-  # ...and in case object creation did not succeed on all servers
+  # ...and in case object creation did not succeed on all Site servers
   if (!(ObjectExistsEverywhere && ObjectNotNullEverywhere))
   {
-      MessageExistence <- MakeFunctionMessage(Text = paste0("Error: A valid data object '", ObjectName, "' does NOT exist on ALL specified servers. ",
+      MessageExistence <- MakeFunctionMessage(Text = paste0("Error: A valid data object '", ObjectName, "' does NOT exist on ALL specified sites. ",
                                                             "It is either ABSENT and/or has no valid content/class, see return.info above. ",
-                                                            "Please use ds.ls() to identify servers where the object is missing."),
+                                                            "Please use ds.ls() to identify sites where the object is missing."),
                                               IsClassWarning = TRUE)
   }
 
@@ -90,21 +90,19 @@ ds.GetObjectStatus <- function(ObjectName,
 
 
 #-------------------------------------------------------------------------------
-# Look for messages linked to object on server to check for possible errors
+# Look for messages linked to object on Site server to check for possible errors
 #-------------------------------------------------------------------------------
 
   # Call dsBase::messageDS() to get possible server-side message about object
-  ServerCall <- call("messageDS", ObjectName)
-
-  ServerMessage <- DSI::datashield.aggregate(conns = DSConnections,
-                                             expr = ServerCall,
+  SiteMessage <- DSI::datashield.aggregate(conns = DSConnections,
+                                             expr = call("messageDS", ObjectName),
                                              async = DS.async)
 
   NoErrors <- TRUE
 
   for (i in 1:CountSources)
   {
-      if (ServerMessage[[i]] != "ALL OK: there are no studysideMessage(s) on this datasource")      # This is a string defined in dsBase::messageDS()
+      if (SiteMessage[[i]] != "ALL OK: there are no studysideMessage(s) on this datasource")      # This is a string defined in dsBase::messageDS()
       {
   		    NoErrors <- FALSE
   		}
@@ -112,7 +110,7 @@ ds.GetObjectStatus <- function(ObjectName,
 
   if (NoErrors == TRUE)
   {
-      ValidityMessage <- MakeFunctionMessage(Text = paste0("'", ObjectName, "' appears valid on all servers."),
+      ValidityMessage <- MakeFunctionMessage(Text = paste0("'", ObjectName, "' appears valid on all Site servers."),
                                              IsClassSuccess = TRUE)
 
       Messages$ObjectValidity <- ValidityMessage
@@ -127,7 +125,7 @@ ds.GetObjectStatus <- function(ObjectName,
 
   	  Messages$ObjectValidity <- ValidityMessage
 
-  	  Messages$ServerMessage <- ServerMessage
+  	  Messages$SiteMessage <- SiteMessage
 
   	  return(Messages)
   }

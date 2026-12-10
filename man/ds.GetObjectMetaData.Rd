@@ -11,14 +11,14 @@ ds.GetObjectMetaData(
 )
 }
 \arguments{
-\item{ObjectName}{\code{string} - Name of object on server}
+\item{ObjectName}{\code{string} - Name of object on Site server}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 
 \item{DS.async}{\code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}}
 }
 \value{
-A \code{list} of server returns
+A \code{list} of Site returns
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} \cr\cr

@@ -48,16 +48,16 @@ ds.GetFeatureInfo <- function(TableName,
   if (TableMetaData$FirstEligible$Class != "data.frame") { stop("Error: The referred table object does not seem to be a data.frame.", call. = FALSE)}
 
 
-  # ServerReturns: Obtain feature properties for each server calling dsFreda::GetFeatureInfoDS()
-  ServerReturns <- DSI::datashield.aggregate(conns = DSConnections,
+  # SiteReturns: Obtain feature properties for each Site server calling dsFreda::GetFeatureInfoDS()
+  SiteReturns <- DSI::datashield.aggregate(conns = DSConnections,
                                              expr = call("GetFeatureInfoDS",
                                                          TableName.S = TableName,
                                                          FeatureName.S = FeatureName),
                                              async = DS.async)
 
-  # Convert Server returns into tibble containing separate feature meta data
-  SeparateProperties <- ServerReturns %>%
-                            list_rbind(names_to = "Server")
+  # Convert Site returns into tibble containing separate feature meta data
+  SeparateProperties <- SiteReturns %>%
+                            list_rbind(names_to = "Site")
 
   # Obtaining return value for cumulated feature data type
   ReturnedFeatureDataTypes <- unique(SeparateProperties$DataType[!is.na(SeparateProperties$DataType)])
@@ -66,7 +66,7 @@ ds.GetFeatureInfo <- function(TableName,
   if (length(ReturnedFeatureDataTypes) > 1) { CumulatedDataType <- "Inconclusive"}
 
   # Obtain cumulated feature meta data
-  CumulatedProperties <- tibble(Server = "All",
+  CumulatedProperties <- tibble(Site = "All",
                                 DataType = CumulatedDataType,
                                 N.Total = sum(SeparateProperties$N.Total),
                                 N.Valid = sum(SeparateProperties$N.Valid),

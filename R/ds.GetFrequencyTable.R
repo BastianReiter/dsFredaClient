@@ -74,11 +74,11 @@ ds.GetFrequencyTable <- function(TableName,
 
 
 #-------------------------------------------------------------------------------
-# Separate Server-specific returns
+# Separate Site-specific returns
 #-------------------------------------------------------------------------------
 
-  # Obtain sample statistics for each server calling dsFreda::GetFrequencyTableDS()
-  ServerReturns <- DSI::datashield.aggregate(conns = DSConnections,
+  # Obtain sample statistics for each Site calling dsFreda::GetFrequencyTableDS()
+  SiteReturns <- DSI::datashield.aggregate(conns = DSConnections,
                                              expr = call("GetFrequencyTableDS",
                                                          TableName.S = TableName,
                                                          FeatureName.S = FeatureName,
@@ -90,19 +90,19 @@ ds.GetFrequencyTable <- function(TableName,
 # Cumulation
 #-------------------------------------------------------------------------------
 
-  ServerNames <- names(DSConnections)
+  SiteNames <- names(DSConnections)
 
-  # Convert Server returns into tibble containing separate frequency tables
-  FrequencyTable <- ServerReturns %>%
-                        list_rbind(names_to = "Server")
+  # Convert Site returns into tibble containing separate frequency tables
+  FrequencyTable <- SiteReturns %>%
+                        list_rbind(names_to = "Site")
 
-  # Stop function and return NULL if there are only empty server returns
+  # Stop function and return NULL if there are only empty Site returns
   if (length(FrequencyTable) == 0 || nrow(FrequencyTable) == 0) { return(NULL) }
 
   # ...else continue
   FrequencyTable <- FrequencyTable %>%
-                        pivot_wider(names_from = Server,
-                                    names_glue = "{Server}.{.value}",
+                        pivot_wider(names_from = Site,
+                                    names_glue = "{Site}.{.value}",
                                     names_vary = "slowest",
                                     values_from = c(AbsoluteFrequency, RelativeFrequency)) %>%
                         mutate(All.AbsoluteFrequency = rowSums(pick(ends_with(".AbsoluteFrequency")), na.rm = TRUE),
@@ -147,7 +147,7 @@ ds.GetFrequencyTable <- function(TableName,
                                           .cols = contains("AbsoluteFrequency")) %>%
                               pivot_longer(cols = -c({{ GroupingFeatureName }},
                                                      {{ FeatureName }}),
-                                           names_to = "Server",
+                                           names_to = "Site",
                                            values_to = "AbsoluteFrequency") %>%
                               pivot_wider(names_from = {{ FeatureName }},
                                           values_from = AbsoluteFrequency)
@@ -161,7 +161,7 @@ ds.GetFrequencyTable <- function(TableName,
                                           .cols = contains("RelativeFrequency")) %>%
                               pivot_longer(cols = -c({{ GroupingFeatureName }},
                                                      {{ FeatureName }}),
-                                           names_to = "Server",
+                                           names_to = "Site",
                                            values_to = "RelativeFrequency") %>%
                               pivot_wider(names_from = {{ FeatureName }},
                                           values_from = RelativeFrequency)
