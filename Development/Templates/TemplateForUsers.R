@@ -61,20 +61,20 @@ Credentials <- Credentials %>%
   ))
 
 
-# Establish connection to servers using convenience funtion 'ConnectToCCP'
+# Establish connection to Sites using convenience funtion 'ConnectToCCP'
 CCPConnections <- ConnectToCCP(CCPSiteSpecifications = Credentials)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Check server requirements using dsCCPhosClient::CheckServerRequirements()
+# Check Site requirements using dsCCPhosClient::CheckSiteRequirements()
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-ServerRequirements <- CheckServerRequirements(CCPSiteSpecifications = Credentials,
+SiteRequirements <- CheckSiteRequirements(CCPSiteSpecifications = Credentials,
                                               DataSources = CCPConnections)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Load Source Data Set (SDS) from Opal data base to R sessions on servers
+# Load Source Data Set (SDS) from Opal data base to R sessions on Site servers
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Messages <- LoadSourceDataSet(CCPSiteSpecifications = Credentials,
@@ -82,7 +82,7 @@ Messages <- LoadSourceDataSet(CCPSiteSpecifications = Credentials,
 
 
 # Collect comprehensive information about all workspace objects
-ServerWorkspaceInfo <- GetServerWorkspaceInfo(DataSources = CCPConnections)
+SiteWorkspaceInfo <- GetSiteWorkspaceInfo(DataSources = CCPConnections)
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -141,7 +141,7 @@ Messages <- ds.UnpackEnrichedDataSet(EnrichedDataSetName = "EnrichedDataSet",
 
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Log out from all servers
+# Log out from all Sites
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 DSI::datashield.logout(CCPConnections)

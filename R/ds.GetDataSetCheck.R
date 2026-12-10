@@ -2,15 +2,15 @@
 #' ds.GetDataSetCheck
 #'
 #' `r lifecycle::badge("stable")` \cr\cr
-#' Checks out a data set (\code{list} of \code{data.frames}) on servers and return a coherent summary across servers. Options:
+#' Checks out a data set (\code{list} of \code{data.frames}) on Site servers and returns a coherent summary across Sites. Options:
 #' \enumerate{
 #'    \item The data set can be inspected naively without passing any additional information about it
 #'    \item Meta data like required table and feature names as well as eligible value sets can be passed explicitly
-#'    \item An expression pointing to a FREDA module available on the server can be passed. The FREDA Module contains all meta data needed for the check. }
+#'    \item An expression pointing to a FREDA module available on the Site server can be passed. The FREDA Module contains all meta data needed for the check. }
 #'
 #' Linked to server-side AGGREGATE method \code{GetDataSetCheckDS()}
 #'
-#' @param DataSetName \code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet"
+#' @param DataSetName \code{string} - Name of Data Set object (list) on Site server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet"
 #' @param FREDAModulePointer Optional \code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')
 #' @param Stage Optional \code{string} - Indicating transformation stage of addressed data set. This is relevant for which names and values to look up in passed meta data. Options: 'Source' / 'Refined'
 #' @param RequiredTableNames Optional \code{character vector} - Names of required tables
@@ -83,9 +83,9 @@ ds.GetDataSetCheck <- function(DataSetName,
 
   # Create data.frame containing "traffic light" info about existence/completeness of data set tables
   TableStatus <- DataSetCheck %>%
-                      map(function(ServerDataSetCheck)
+                      map(function(SiteDataSetCheck)
                           {
-                              ServerTableStatus <- ServerDataSetCheck %>%
+                              SiteTableStatus <- SiteDataSetCheck %>%
                                                         map_chr(function(TableInfo)
                                                                 {
                                                                     Status <- "grey"
@@ -103,21 +103,21 @@ ds.GetDataSetCheck <- function(DataSetName,
                                                         rbind() %>%
                                                         as_tibble()
                           }) %>%
-                      list_rbind(names_to = "ServerName") %>%
-                      mutate(CheckSummary = case_when(if_all(-ServerName, ~ str_starts(.x, "green")) ~ "green",
-                                                      if_any(-ServerName, ~ str_starts(.x, "red")) ~ "red",
-                                                      if_any(-ServerName, ~ str_starts(.x, "yellow")) ~ "yellow",
+                      list_rbind(names_to = "SiteName") %>%
+                      mutate(CheckSummary = case_when(if_all(-SiteName, ~ str_starts(.x, "green")) ~ "green",
+                                                      if_any(-SiteName, ~ str_starts(.x, "red")) ~ "red",
+                                                      if_any(-SiteName, ~ str_starts(.x, "yellow")) ~ "yellow",
                                                       TRUE ~ "grey"))
 
 
-  # Create list of data frames (one per data set table) containing table record counts at different servers
+  # Create list of data frames (one per data set table) containing table record counts at different Sites
   TableRecordCounts <- DataSetCheck %>%
                             list_transpose() %>%
                             map(function(TableInfo)
                                 {
                                     TableInfo %>%
-                                         map(\(ServerTableInfo) tibble(RecordCount = ServerTableInfo$RecordCount)) %>%
-                                         list_rbind(names_to = "ServerName")
+                                         map(\(SiteTableInfo) tibble(RecordCount = SiteTableInfo$RecordCount)) %>%
+                                         list_rbind(names_to = "SiteName")
                                 })
 
 
@@ -127,8 +127,8 @@ ds.GetDataSetCheck <- function(DataSetName,
                           map(function(TableInfo)
                               {
                                   TableInfo %>%
-                                      map(\(ServerTableInfo) ServerTableInfo$FeatureCheckOverview %>% select(Feature, Exists)) %>%
-                                      list_rbind(names_to = "ServerName") %>%
+                                      map(\(SiteTableInfo) SiteTableInfo$FeatureCheckOverview %>% select(Feature, Exists)) %>%
+                                      list_rbind(names_to = "SiteName") %>%
                                       pivot_wider(names_from = Feature,
                                                   values_from = Exists)
                               })
@@ -140,8 +140,8 @@ ds.GetDataSetCheck <- function(DataSetName,
                       map(function(TableInfo)
                           {
                               TableInfo %>%
-                                  map(\(ServerTableInfo) ServerTableInfo$FeatureCheckOverview %>% select(Feature, Type)) %>%
-                                  list_rbind(names_to = "ServerName") %>%
+                                  map(\(SiteTableInfo) SiteTableInfo$FeatureCheckOverview %>% select(Feature, Type)) %>%
+                                  list_rbind(names_to = "SiteName") %>%
                                   pivot_wider(names_from = Feature,
                                               values_from = Type)
                           })
@@ -153,8 +153,8 @@ ds.GetDataSetCheck <- function(DataSetName,
                               map(function(TableInfo)
                                   {
                                       TableInfo %>%
-                                          map(\(ServerTableInfo) ServerTableInfo$FeatureCheckOverview %>% select(Feature, NonMissingValueCount)) %>%
-                                          list_rbind(names_to = "ServerName") %>%
+                                          map(\(SiteTableInfo) SiteTableInfo$FeatureCheckOverview %>% select(Feature, NonMissingValueCount)) %>%
+                                          list_rbind(names_to = "SiteName") %>%
                                           pivot_wider(names_from = Feature,
                                                       values_from = NonMissingValueCount)
                                   })
@@ -165,8 +165,8 @@ ds.GetDataSetCheck <- function(DataSetName,
                               imap(function(TableInfo, tablename)
                                    {
                                       TableInfo %>%
-                                          left_join(TableRecordCounts[[tablename]], by = join_by(ServerName)) %>%      # Get record counts from 'TableCheckOverview'
-                                          mutate(across(-c(ServerName, RecordCount), ~ .x / RecordCount)) %>%
+                                          left_join(TableRecordCounts[[tablename]], by = join_by(SiteName)) %>%      # Get record counts from 'TableCheckOverview'
+                                          mutate(across(-c(SiteName, RecordCount), ~ .x / RecordCount)) %>%
                                           select(-RecordCount)
                                    })
 
@@ -177,8 +177,8 @@ ds.GetDataSetCheck <- function(DataSetName,
                               map(function(TableInfo)
                                   {
                                       TableInfo %>%
-                                          map(\(ServerTableInfo) ServerTableInfo$FeatureCheckOverview %>% select(Feature, EligibleValueCount)) %>%
-                                          list_rbind(names_to = "ServerName") %>%
+                                          map(\(SiteTableInfo) SiteTableInfo$FeatureCheckOverview %>% select(Feature, EligibleValueCount)) %>%
+                                          list_rbind(names_to = "SiteName") %>%
                                           pivot_wider(names_from = Feature,
                                                       values_from = EligibleValueCount)
                                   })
@@ -189,8 +189,8 @@ ds.GetDataSetCheck <- function(DataSetName,
                             imap(function(TableInfo, tablename)
                                  {
                                     TableInfo %>%
-                                        left_join(TableRecordCounts[[tablename]], by = join_by(ServerName)) %>%      # Get record counts from 'TableCheckOverview'
-                                        mutate(across(-c(ServerName, RecordCount), ~ .x / RecordCount)) %>%
+                                        left_join(TableRecordCounts[[tablename]], by = join_by(SiteName)) %>%      # Get record counts from 'TableCheckOverview'
+                                        mutate(across(-c(SiteName, RecordCount), ~ .x / RecordCount)) %>%
                                         select(-RecordCount)
                                  })
 

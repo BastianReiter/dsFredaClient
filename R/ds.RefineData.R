@@ -2,14 +2,14 @@
 #' ds.RefineData
 #'
 #' `r lifecycle::badge("experimental")` \cr\cr
-#' Triggers transformation of Source Data Set (SDS) into Refined Data Set (RDS) on servers.
+#' Triggers transformation of Source Data Set (SDS) into Refined Data Set (RDS) at sites.
 #'
 #' Linked to server-side ASSIGN methods \code{RefineDataDS()} and \code{ExtractFromListDS()}
 #'
-#' @param SourceDataSetName \code{character} - Name of Source Data Set object (list) on server - Default: '<DataModelIdentifier>.SourceDataSet'
+#' @param SourceDataSetName \code{character} - Name of Source Data Set object (list) at site - Default: '<DataModelIdentifier>.SourceDataSet'
 #' @param FREDAModulePointer \code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')
 #' @param DataModelIdentifier Optional \code{string} - Used for prefix in table names (e.g. 'CCP' / 'P21'). If this is NULL, the string is taken from the FREDA Module.
-#' @param OutputName \code{character} - Name of output object to be assigned on server - Default: '<DataModelIdentifier>.RefinementOutput'
+#' @param OutputName \code{character} - Name of output object to be assigned at site - Default: '<DataModelIdentifier>.RefinementOutput'
 #' @param Profile.RefinementProcess \code{string} - "Default"
 #' @param Profile.DataRemediation \code{string} - "Default"
 #' @param Profile.Dictionary \code{string} - "Default"
@@ -23,7 +23,7 @@
 #' @param Profile.TransformativeExpressions \code{string} - "Default"
 #' @param RunAssignmentChecks \code{logical} - Indicating whether assignment checks should be performed or omitted for reduced execution time - Default: \code{TRUE}
 #' @param UnpackRefinedDataSet \code{logical} - Indicating whether the Refined Data Set \code{list} should be unpacked so that tables \code{data.frames} are directly accessible - Default: \code{TRUE}
-#' @param RunSeparately \code{logical} - Indicating whether \code{RefineDataDS()} should be run separately for each server. This can be done for testing purposes or if timeout issues arise. - Default: \code{FALSE}
+#' @param RunSeparately \code{logical} - Indicating whether \code{RefineDataDS()} should be run separately for each site server. This can be done for testing purposes or if timeout issues arise. - Default: \code{FALSE}
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #' @param DS.async \code{flag} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
@@ -148,9 +148,9 @@ ds.RefineData <- function(SourceDataSetName = NULL,
   {
       for (i in 1:length(DSConnections))
       {
-          # First, use dsBaseClient::ds.exists("PING") to ping ALL servers and effectively keep them idle before triggering heavy work at ONE server. This may reduce risk of running into a server timeout issue.
+          # First, use dsBaseClient::ds.exists("PING") to ping ALL site servers and effectively keep them idle before triggering heavy work at ONE site server. This may reduce risk of running into a server timeout issue.
           .Ping <- dsBaseClient::ds.exists("PING")
-          # Then trigger heavy work at ONE server
+          # Then trigger heavy work at ONE site server
           TriggerRefineDataDS(DSConnections[i])
       }
 
@@ -170,10 +170,10 @@ ds.RefineData <- function(SourceDataSetName = NULL,
   }
 
 
-# Extract objects from list returned by RefineDataDS() and assign them to R server sessions
+# Extract objects from list returned by RefineDataDS() and assign them to site R server sessions
 #-------------------------------------------------------------------------------
 
-  # Named vector determining how objects inside RefinementOutput list created on servers should be extracted
+  # Named vector determining how objects inside RefinementOutput list created at sites should be extracted
   ObjectNames <- setNames(c(paste0(DataModelIdentifier, c(".RefinedDataSet",
                                              ".NonconformingRecords",
                                              ".AffectedRootSubjects",
@@ -239,13 +239,13 @@ ds.RefineData <- function(SourceDataSetName = NULL,
       Messages$Assignment <- purrr::list_c(Messages$Assignment)
 
       # Add topic element to start of vector
-      Messages$Assignment <- c(Topic = "Object assignment on servers",
+      Messages$Assignment <- c(Topic = "Object assignment at sites",
                                Messages$Assignment)
   }
 
 
 
-# Get Messages object from servers (as a list of lists) and create completion check object
+# Get Messages object from sites (as a list of lists) and create completion check object
 #-------------------------------------------------------------------------------
 
   RefinementMessages <- DSI::datashield.aggregate(conns = DSConnections,
@@ -255,20 +255,20 @@ ds.RefineData <- function(SourceDataSetName = NULL,
 
   # Create table object for output
   Refinement.Completion <- RefinementMessages %>%
-                              map(\(ServerMessages) tibble(Process.CompletionCheck = ServerMessages$Process.CompletionCheck,
-                                                           Process.Duration = ServerMessages$Process.Duration )) %>%
-                              list_rbind(names_to = "ServerName")
+                              map(\(SiteMessages) tibble(Process.CompletionCheck = SiteMessages$Process.CompletionCheck,
+                                                           Process.Duration = SiteMessages$Process.Duration )) %>%
+                              list_rbind(names_to = "SiteName")
 
   # Create vector of messages informing about Refinement completion
   Messages$Refinement.Completion <- RefinementMessages %>%
-                                      imap(function(ServerMessages, servername)
+                                      imap(function(SiteMessages, sitename)
                                            {
-                                              tibble(CompletionCheck = ServerMessages$Process.CompletionCheck,
-                                                     Duration = ServerMessages$Process.Duration) %>%
-                                                  mutate(Message = case_when(CompletionCheck == "green" ~ paste0("Refinement on server '", servername, "' performed successfully! (Duration: ", Duration, ")"),
-                                                                             CompletionCheck == "yellow" ~ paste0("Refinement on server '", servername, "' performed with warnings! \n", ServerMessages$FinalMessage),
-                                                                             CompletionCheck == "red" ~ paste0("Refinement on server '", servername, "' could not be performed! \n", ServerMessages$FinalMessage),
-                                                                             .default = paste0("Refinement on server '", servername, "' could not be assessed. \n", ServerMessages$FinalMessage)),
+                                              tibble(CompletionCheck = SiteMessages$Process.CompletionCheck,
+                                                     Duration = SiteMessages$Process.Duration) %>%
+                                                  mutate(Message = case_when(CompletionCheck == "green" ~ paste0("Refinement at site '", sitename, "' performed successfully! (Duration: ", Duration, ")"),
+                                                                             CompletionCheck == "yellow" ~ paste0("Refinement at site '", sitename, "' performed with warnings! \n", SiteMessages$FinalMessage),
+                                                                             CompletionCheck == "red" ~ paste0("Refinement at site '", sitename, "' could not be performed! \n", SiteMessages$FinalMessage),
+                                                                             .default = paste0("Refinement at site '", sitename, "' could not be assessed. \n", SiteMessages$FinalMessage)),
                                                          MessageClass = case_when(CompletionCheck == "green" ~ "Success",
                                                                                   CompletionCheck == "yellow" ~ "Warning",
                                                                                   CompletionCheck == "red" ~ "Failure",

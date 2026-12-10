@@ -11,7 +11,7 @@ ds.GetObjectStatus(
 )
 }
 \arguments{
-\item{ObjectName}{\code{string} - Name of object on server}
+\item{ObjectName}{\code{string} - Name of object on Site server}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 
@@ -22,7 +22,7 @@ ds.GetObjectStatus(
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} \cr\cr
-Checks if an object exists on every server in a valid form and returns appropriate messages.
+Checks if an object exists on every Site server in a valid form and returns appropriate messages.
 }
 \details{
 Linked to server-side \code{AGGREGATE} method \code{GetObjectStatusDS()}

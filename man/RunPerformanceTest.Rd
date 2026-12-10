@@ -5,22 +5,22 @@
 \title{RunPerformanceTest}
 \usage{
 RunPerformanceTest(
-  ServerSpecifications,
+  SiteSpecifications,
   FREDAModulePointer,
   DataModelIdentifier = NULL,
   ScenarioA.Runs = 1,
-  ScenarioA.ServerCount = nrow(ServerSpecifications),
+  ScenarioA.SiteCount = nrow(SiteSpecifications),
   ScenarioA.SampleSizes = c(125, 250, 500, 1000, 2000),
   ScenarioA.SampleSizes.Shuffle = TRUE,
   ScenarioB.Runs = 1,
-  ScenarioB.SequenceServerCount = 1:nrow(ServerSpecifications),
+  ScenarioB.SequenceSiteCount = 1:nrow(SiteSpecifications),
   ScenarioB.SampleSize = 500,
   CreateLogFiles = FALSE,
   DS.async = dsFredaClient::Set.DSSettings$DS.async
 )
 }
 \arguments{
-\item{ServerSpecifications}{\code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of server-specific project names (in case they are differing) - Default: \code{NULL} for virtual project}
+\item{SiteSpecifications}{\code{data.frame} - Same \code{data.frame} used for login. Used here only for acquisition of Site-specific project names (in case they are differing) - Default: \code{NULL} for virtual project}
 
 \item{FREDAModulePointer}{\code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
 

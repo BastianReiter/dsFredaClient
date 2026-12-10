@@ -2,7 +2,7 @@
 #' ds.GetTableCheck
 #'
 #' `r lifecycle::badge("stable")` \cr\cr
-#' Check out a table (\code{data.frame} or \code{tibble}) on servers and return informative meta data.
+#' Check out a table (\code{data.frame} or \code{tibble}) on site servers and return informative meta data.
 #'
 #' Linked to server-side AGGREGATE method \code{GetTableCheckDS()}
 #'
@@ -74,19 +74,19 @@ ds.GetTableCheck <- function(TableName,
                     list_transpose()
 
   # Create overview data.frame containing whole-table parameters
-  TableCheckOverview <- tibble(ServerName = names(DSConnections),
+  TableCheckOverview <- tibble(SiteName = names(DSConnections),
                                TableExists = TableCheck$TableExists,
                                TableComplete = TableCheck$TableComplete,
                                RowCount = TableCheck$RowCount) %>%
                             rowwise() %>%
-                                mutate(MissingFeatures = paste0(TableCheck$MissingFeatures[[ServerName]], collapse = ", ")) %>%
+                                mutate(MissingFeatures = paste0(TableCheck$MissingFeatures[[SiteName]], collapse = ", ")) %>%
                             ungroup()
 
-  # Summarize server-specific 'FeatureCheck' tables for an additional cumulative table
+  # Summarize Site-specific 'FeatureCheck' tables for an additional cumulative table
   FeatureCheckOverview.All <- TableCheck$FeatureCheckOverview %>%
                                   list_rbind() %>%
                                   group_by(Feature) %>%
-                                      summarize(ServerName = "All",
+                                      summarize(SiteName = "All",
                                                 Exists = case_when(all(Exists == TRUE) ~ TRUE,
                                                                    .default = FALSE),
                                                 Exists.Info = case_when(all(Exists == TRUE) ~ "Uniform (TRUE)",
@@ -108,44 +108,44 @@ ds.GetTableCheck <- function(TableName,
                                   rename(c(NonMissingValueCount = "NonMissingValueCount.Sum",
                                            EligibleValueCount = "EligibleValueCount.Sum"))
 
-  # Add cumulative table to list of server-specific 'FeatureCheck' tables
+  # Add cumulative table to list of Site-specific 'FeatureCheck' tables
   FeatureCheckOverview <- c(list(All = FeatureCheckOverview.All),
                             TableCheck$FeatureCheckOverview)
 
   # Create additional tabular views of different feature-specific aspects
   FeatureExistence <- FeatureCheckOverview %>%
                           map(\(FeatureCheckTable) FeatureCheckTable %>% select(Feature, Exists)) %>%
-                          list_rbind(names_to = "ServerName") %>%
+                          list_rbind(names_to = "SiteName") %>%
                           pivot_wider(names_from = Feature,
                                       values_from = Exists)
 
   FeatureTypes <- FeatureCheckOverview %>%
                       map(\(FeatureCheckTable) FeatureCheckTable %>% select(Feature, Type)) %>%
-                      list_rbind(names_to = "ServerName") %>%
+                      list_rbind(names_to = "SiteName") %>%
                       pivot_wider(names_from = Feature,
                                   values_from = Type)
 
   NonMissingValueCounts <- FeatureCheckOverview %>%
                               map(\(FeatureCheckTable) FeatureCheckTable %>% select(Feature, NonMissingValueCount)) %>%
-                              list_rbind(names_to = "ServerName") %>%
+                              list_rbind(names_to = "SiteName") %>%
                               pivot_wider(names_from = Feature,
                                           values_from = NonMissingValueCount)
 
   NonMissingValueRates <- FeatureCheckOverview %>%
                               map(\(FeatureCheckTable) FeatureCheckTable %>% select(Feature, NonMissingValueRate)) %>%
-                              list_rbind(names_to = "ServerName") %>%
+                              list_rbind(names_to = "SiteName") %>%
                               pivot_wider(names_from = Feature,
                                           values_from = NonMissingValueRate)
 
   EligibleValueCounts <- FeatureCheckOverview %>%
                               map(\(FeatureCheckTable) FeatureCheckTable %>% select(Feature, EligibleValueCount)) %>%
-                              list_rbind(names_to = "ServerName") %>%
+                              list_rbind(names_to = "SiteName") %>%
                               pivot_wider(names_from = Feature,
                                           values_from = EligibleValueCount)
 
   EligibleValueRates <- FeatureCheckOverview %>%
                               map(\(FeatureCheckTable) FeatureCheckTable %>% select(Feature, EligibleValueRate)) %>%
-                              list_rbind(names_to = "ServerName") %>%
+                              list_rbind(names_to = "SiteName") %>%
                               pivot_wider(names_from = Feature,
                                           values_from = EligibleValueRate)
 

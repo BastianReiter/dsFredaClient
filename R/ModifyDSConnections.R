@@ -3,7 +3,7 @@
 #'
 #' Modifies given \code{list} of \code{DSConnection} objects created by DataSHIELD functionality.
 #'
-#' @param ServersToBeRemoved \code{character vector} of server names to be removed from \code{DSConnections}
+#' @param SitesToBeRemoved \code{character vector} of Site names to be removed from \code{DSConnections}
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
 #'
 #' @return A (modified) \code{list} of \code{DSConnection} objects
@@ -12,7 +12,7 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-ModifyConnections <- function(ServersToBeRemoved = NULL,
+ModifyConnections <- function(SitesToBeRemoved = NULL,
                               DSConnections = NULL)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
@@ -21,8 +21,8 @@ ModifyConnections <- function(ServersToBeRemoved = NULL,
 
 #-------------------------------------------------------------------------------
 
-  # Remove DSConnection list elements according to 'ServersToBeRemoved' vector
-  ModifiedDSConnections <- DSConnections[names(DSConnections) %in% ServersToBeRemoved == FALSE]
+  # Remove DSConnection list elements according to 'SitesToBeRemoved' vector
+  ModifiedDSConnections <- DSConnections[names(DSConnections) %in% SitesToBeRemoved == FALSE]
 
   # Return DSConnection objects
   return(ModifiedDSConnections)

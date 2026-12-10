@@ -13,7 +13,7 @@ ds.GetCrossTab(
 )
 }
 \arguments{
-\item{TableName}{\code{string} - Name of \code{data.frame} on server}
+\item{TableName}{\code{string} - Name of \code{data.frame} on Site server}
 
 \item{FeatureNames}{\code{character} - Vector of feature names}
 
@@ -29,7 +29,7 @@ A \code{list}
 \item ChiSquaredTest (\code{list}) }
 }
 \description{
-Perform cross tabulation for an arbitrary number of features in a table on the servers.
+Perform cross tabulation for an arbitrary number of features in a table on the Site servers.
 }
 \details{
 Linked to server-side \code{AGGREGATE} function \code{GetCrossTabDS()}

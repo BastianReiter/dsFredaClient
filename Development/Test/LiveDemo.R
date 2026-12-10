@@ -34,28 +34,28 @@ options(datashield.errors.print = TRUE)
 
 
 #===============================================================================
-# Establish Connections to virtual servers using dsCCPhosClient::ConnectToVirtualCCP()
+# Establish Connections to virtual Site servers using dsCCPhosClient::ConnectToVirtualCCP()
 #===============================================================================
 
 TestData <- readRDS("../Data/CCP/CCPTestData2026.rds")
 
 CCPConnections <- dsCCPhosClient::ConnectToVirtualCCP(CCPData = TestData,
                                                       AddedDsPackages = "dsTidyverse",
-                                                      NumberOfServers = 3,
-                                                      NumberOfPatientsPerServer = 2000)
+                                                      NumberOfSites = 3,
+                                                      NumberOfPatientsPerSite = 2000)
 
 #===============================================================================
-# Check server requirements using dsCCPhosClient::CheckServerRequirements()
+# Check Site requirements using dsCCPhosClient::CheckSiteRequirements()
 #===============================================================================
 
-dsCCPhosClient::CheckServerRequirements()
+dsCCPhosClient::CheckSiteRequirements()
 
 
 #===============================================================================
-# Load Source Data Set (SDS) from Opal data base to R sessions on servers
+# Load Source Data Set (SDS) from Opal data base to R sessions on Site servers
 #===============================================================================
 
-dsCCPhosClient::CCP.LoadSourceDataSet(ServerSpecifications = NULL)
+dsCCPhosClient::CCP.LoadSourceDataSet(SiteSpecifications = NULL)
 
 
 #===============================================================================
@@ -67,7 +67,7 @@ dsCCPhosClient::CCP.LoadSourceDataSet(ServerSpecifications = NULL)
 #                                     Stage = "Source")
 
 #===============================================================================
-# Optionally: Draw random sample from Source Data Set on servers
+# Optionally: Draw random sample from Source Data Set on Site servers
 #===============================================================================
 
 # dsCCPhosClient::ds.CCP.DrawSample(SourceDataSetName = "CCP.SourceDataSet",
@@ -98,7 +98,7 @@ FredaGUI::Widget.RefinementReport(Module = "CCP",
 
 
 
-FredaGUI::Widget.ServerExplorer()
+FredaGUI::Widget.SiteExplorer()
 
 
 
@@ -124,22 +124,22 @@ EDSTableCheck <- ds.GetDataSetCheck(DataSetName = "EnrichedDataSet")
 
 
 #===============================================================================
-# Get overview of objects in server workspaces
+# Get overview of objects in Site server workspaces
 #===============================================================================
-# - Using dsCCPhosClient::GetServerWorkspaceInfo() and dsCCPhosClient::ds.GetObjectMetaData()
+# - Using dsCCPhosClient::GetSiteWorkspaceInfo() and dsCCPhosClient::ds.GetObjectMetaData()
 #-------------------------------------------------------------------------------
 
 # Collect comprehensive information about all workspace objects
-ServerWorkspaceInfo <- GetServerWorkspaceInfo()
+SiteWorkspaceInfo <- GetSiteWorkspaceInfo()
 
-# Overview of all objects in server R sessions
-View(ServerWorkspaceInfo$Overview$All)
+# Overview of all objects in Site server R sessions
+View(SiteWorkspaceInfo$Overview$All)
 
-# Detailed meta data of a particular object (also part of ServerWorkspaceInfo)
+# Detailed meta data of a particular object (also part of SiteWorkspaceInfo)
 ObjectMetaData <- ds.GetObjectMetaData(ObjectName = "RDS_Patient")
 
 # Explore Object meta data: Structural overview
-View(ObjectMetaData$ServerA$Structure)
+View(ObjectMetaData$SiteA$Structure)
 
 # Get type of feature 'PatientID'
 ObjectMetaData$FirstEligible$DataTypes["PatientID"]
@@ -182,27 +182,27 @@ CohortDescription <- ds.GetCohortDescription(DataSetName = "EnrichedDataSet",
 PatientCount_TimeSeries <- DisplayTimeSeries(TimeSeriesData = CohortDescription$CohortSize_OverTime,
                                              TimePointFeature = DiagnosisYear,
                                              ValueFeature = PatientCount,
-                                             GroupingFeature = Server,
+                                             GroupingFeature = Site,
                                              IncludeMissingTimePoints = TRUE)
 
 Plot <- CohortDescription$CohortSize_OverTime %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = DiagnosisYear,
                            YFeature = PatientCount,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 
 Plot <- CohortDescription$GenderDistribution %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = Gender,
                            YFeature = N,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 Plot <- CohortDescription$AgeDistribution %>%
-            filter(Server != "All") %>%
+            filter(Site != "All") %>%
             MakeColumnPlot(XFeature = AgeGroup,
                            YFeature = N,
-                           GroupingFeature = Server)
+                           GroupingFeature = Site)
 
 
 
@@ -275,25 +275,25 @@ Test <- ds.GetFrequencyTable(TableName = "EDS_Diagnosis",
                              MaxNumberCategories = 20)
 
 RelativeFrequencies <- Test$RelativeFrequencies %>%
-                            mutate(across(-Server, ~ paste0("(", round(.x * 100, 0), "%)")))
+                            mutate(across(-Site, ~ paste0("(", round(.x * 100, 0), "%)")))
 
 TableData <- Test$AbsoluteFrequencies %>%
                   mutate(across(everything(), as.character)) %>%
                   bind_rows(RelativeFrequencies) %>%
-                  group_by(Server) %>%
+                  group_by(Site) %>%
                       summarize(across(everything(), ~ paste0(.x, collapse = "  ")))
 
 
 library(ggplot2)
 
 PlotData <- Test$AbsoluteFrequencies %>%
-                pivot_longer(cols = -Server,
+                pivot_longer(cols = -Site,
                              names_to = "Value",
                              values_to = "AbsoluteFrequency") %>%
-                filter(Server != "All")
+                filter(Site != "All")
 
 Plot <- ggplot(data = as.data.frame(PlotData),
-               mapping = aes(fill = Server,
+               mapping = aes(fill = Site,
                              x = Value,
                              y = AbsoluteFrequency)) +
             geom_bar(position = "stack",
@@ -302,7 +302,7 @@ Plot <- ggplot(data = as.data.frame(PlotData),
 Plot <- MakeColumnPlot(DataFrame = PlotData,
                        XFeature = Value,
                        YFeature = AbsoluteFrequency,
-                       GroupingFeature = Server)
+                       GroupingFeature = Site)
 
 
 
@@ -321,7 +321,7 @@ ds.mean(x = "EDS_Patients$PatientAgeAtDiagnosis",
 
 MetaData_EDS_Patients <- ds.GetObjectMetaData(ObjectName = "EDS_Patients")
 
-View(MetaData_EDS_Patients$ServerA$ContentOverview)
+View(MetaData_EDS_Patients$SiteA$ContentOverview)
 
 
 SampleStatistics <- ds.GetSampleStatistics(TableName = "EDS_Patients",
@@ -331,9 +331,9 @@ SampleStatistics <- ds.GetSampleStatistics(TableName = "EDS_Patients",
 TestPlot <- MakeBoxPlot(SampleStatistics = SampleStatistics,
                         AxisTitle_y = "Patient age at diagnosis",
                         FillPalette = c("All" = CCPhosColors$MediumGrey,
-                                        "ServerA" = CCPhosColors$Primary,
-                                        "ServerB" = CCPhosColors$Secondary,
-                                        "ServerC" = CCPhosColors$Tertiary))
+                                        "SiteA" = CCPhosColors$Primary,
+                                        "SiteB" = CCPhosColors$Secondary,
+                                        "SiteC" = CCPhosColors$Tertiary))
 
 TestPlot
 
@@ -349,7 +349,7 @@ TestPlot
 
 
 #===============================================================================
-# Log out from all servers
+# Log out from all Site servers
 #===============================================================================
 
 DSI::datashield.logout(CCPConnections)
@@ -369,7 +369,7 @@ DSI::datashield.logout(CCPConnections)
 #                         m = 1,
 #                         seed = 123)
 #
-# SyntheticData <- SyntheticData$ServerTotal$Warning
+# SyntheticData <- SyntheticData$SiteTotal$Warning
 #
 #
 # SyntheticData

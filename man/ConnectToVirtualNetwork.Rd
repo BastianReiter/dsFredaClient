@@ -6,8 +6,8 @@
 \usage{
 ConnectToVirtualNetwork(
   TestData,
-  NumberOfServers = 1,
-  NumberOfPatientsPerServer = NULL,
+  NumberOfSites = 1,
+  NumberOfPatientsPerSite = NULL,
   AddedDsPackages = NULL,
   Resources = NULL,
   WorkingDirectory = file.path(tempdir(), ".dslite")
@@ -16,15 +16,15 @@ ConnectToVirtualNetwork(
 \arguments{
 \item{TestData}{\code{Named list} of \code{data.frames} - Test data}
 
-\item{NumberOfServers}{\code{integer} - The number of virtual servers to install}
+\item{NumberOfSites}{\code{integer} - The number of virtual Site servers to install}
 
-\item{NumberOfPatientsPerServer}{\code{integer} - Optional value to restrict size of data set for faster testing - Default: NULL}
+\item{NumberOfPatientsPerSite}{\code{integer} - Optional value to restrict size of data set for faster testing - Default: NULL}
 
 \item{AddedDsPackages}{\code{character vector} - Server-side DataSHIELD packages to be added to default (dsBase, dsFreda) - Default: NULL}
 
 \item{Resources}{\code{Named list} of \code{resourcer::Resource} objects - Default: NULL}
 
-\item{WorkingDirectory}{\code{string} - Optional custom working directory for virtual servers - Default: Hidden folder in R session's temporary directory (see \code{?DSLite::newDSLiteServer()})}
+\item{WorkingDirectory}{\code{string} - Optional custom working directory for virtual Site servers - Default: Hidden folder in R session's temporary directory (see \code{?DSLite::newDSLiteServer()})}
 }
 \value{
 A \code{list} of \code{DSConnection}-objects

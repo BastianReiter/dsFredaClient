@@ -4,10 +4,10 @@
 \alias{ModifyConnections}
 \title{ModifyDSConnections}
 \usage{
-ModifyConnections(ServersToBeRemoved = NULL, DSConnections = NULL)
+ModifyConnections(SitesToBeRemoved = NULL, DSConnections = NULL)
 }
 \arguments{
-\item{ServersToBeRemoved}{\code{character vector} of server names to be removed from \code{DSConnections}}
+\item{SitesToBeRemoved}{\code{character vector} of Site names to be removed from \code{DSConnections}}
 
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
 }

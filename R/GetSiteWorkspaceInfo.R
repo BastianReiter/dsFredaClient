@@ -1,5 +1,5 @@
 
-#' GetServerWorkspaceInfo
+#' GetSiteWorkspaceInfo
 #'
 #' `r lifecycle::badge("experimental")` \cr\cr
 #' Check which objects live in server-side R sessions and collect meta data about them.
@@ -13,7 +13,7 @@
 #'
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-GetServerWorkspaceInfo <- function(DSConnections = NULL,
+GetSiteWorkspaceInfo <- function(DSConnections = NULL,
                                    DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
@@ -28,33 +28,33 @@ GetServerWorkspaceInfo <- function(DSConnections = NULL,
 
 #-------------------------------------------------------------------------------
 
-  # Get server names (sorted alphabetically)
-  ServerNames <- sort(names(DSConnections))
+  # Get Site names (sorted alphabetically)
+  SiteNames <- sort(names(DSConnections))
 
 
-# Get the names of all objects living in the server-side R sessions and check whether they occur on every server
+# Get the names of all objects living in the server-side R sessions and check whether they occur on every Site
 #-------------------------------------------------------------------------------
 
-  ServerObjectNames <- DSI::datashield.symbols(conns = DSConnections)
+  SiteObjectNames <- DSI::datashield.symbols(conns = DSConnections)
 
-  # Get all uniquely occurring object names across servers (although usually the set of symbol names should be the same on all servers)
-  UniqueObjectNames <- sort(unique(unlist(ServerObjectNames)))
+  # Get all uniquely occurring object names across Sites (although usually the set of symbol names should be the same on all Sites)
+  UniqueObjectNames <- sort(unique(unlist(SiteObjectNames)))
 
-  # If the server workspaces are completely empty, stop function and return NULL
+  # If the Site workspaces are completely empty, stop function and return NULL
   if (length(UniqueObjectNames) == 0) { return(NULL) }
 
   # Initiate objects
   Overview <- list()
   ObjectDetails <- list()
 
-  for (servername in ServerNames)
+  for (sitename in SiteNames)
   {
-      ServerOverview <- tibble(Object = UniqueObjectNames) %>%
-                            mutate(Exists = Object %in% ServerObjectNames[[servername]])
+      SiteOverview <- tibble(Object = UniqueObjectNames) %>%
+                            mutate(Exists = Object %in% SiteObjectNames[[sitename]])
 
       # Collect meta data about existing objects and attach some of it to 'ObjectInfo'
       #-------------------------------------------------------------------------
-      ExistingObjects <- ServerOverview %>%
+      ExistingObjects <- SiteOverview %>%
                               filter(Exists == TRUE)
 
       # Get meta data
@@ -63,39 +63,39 @@ GetServerWorkspaceInfo <- function(DSConnections = NULL,
                       map(function(objectname)
                           {
                               ObjectMetaData <- ds.GetObjectMetaData(ObjectName = objectname,
-                                                                     DSConnections = DSConnections[servername],
+                                                                     DSConnections = DSConnections[sitename],
                                                                      DS.async = DS.async)
-                              return(ObjectMetaData[[servername]])
+                              return(ObjectMetaData[[sitename]])
                           }) %>%
                       stats::setNames(ExistingObjects$Object)
 
-      # Add some meta data to 'ServerOverview'
-      ServerOverview <- ServerOverview %>%
+      # Add some meta data to 'SiteOverview'
+      SiteOverview <- SiteOverview %>%
                             rowwise() %>%
                             mutate(Class = ifelse(!is.null(MetaData[[Object]]$Class), MetaData[[Object]]$Class, NA),
                                    Length = as.character(ifelse(!is.null(MetaData[[Object]]$Length), MetaData[[Object]]$Length, NA)),
                                    RowCount = ifelse(!is.null(MetaData[[Object]]$RowCount), MetaData[[Object]]$RowCount, NA),
                                    .after = Object) %>%
                             ungroup() %>%
-                            mutate(ServerName = servername, .before = 1)
+                            mutate(SiteName = sitename, .before = 1)
 
       # Extract structural details from object meta data
-      ServerObjectDetails <- MetaData %>%
+      SiteObjectDetails <- MetaData %>%
                                   map(\(ObjectMetaData) ObjectMetaData$Structure)
 
-      # Add server-specific overview table and object details to overall lists
-      Overview[[servername]] <- ServerOverview
-      ObjectDetails[[servername]] <- ServerObjectDetails
+      # Add Site-specific overview table and object details to overall lists
+      Overview[[sitename]] <- SiteOverview
+      ObjectDetails[[sitename]] <- SiteObjectDetails
   }
 
 
 #-------------------------------------------------------------------------------
-# Summarize server-specific overviews in 'Overview.All'
+# Summarize Site-specific overviews in 'Overview.All'
 #-------------------------------------------------------------------------------
   Overview.All <- Overview %>%
                       list_rbind() %>%
                       group_by(Object) %>%
-                      summarize(ServerName = "All",
+                      summarize(SiteName = "All",
                                 Exists.Info = case_when(n_distinct(Exists) == 1 ~ "Uniform",
                                                         .default = "Varied"),
                                 Exists = case_when(all(Exists == TRUE) ~ TRUE,
@@ -111,9 +111,9 @@ GetServerWorkspaceInfo <- function(DSConnections = NULL,
                                                    .default = NA),
                                 RowCount = sum(RowCount, na.rm = TRUE)) %>%
                       ungroup() %>%
-                      relocate(ServerName, .before = Object)
+                      relocate(SiteName, .before = Object)
 
-  # Row-bind cumulative and server-specific overview data.frames
+  # Row-bind cumulative and Site-specific overview data.frames
   Overview <- c(list(All = Overview.All),
                 Overview)
 
@@ -126,14 +126,14 @@ GetServerWorkspaceInfo <- function(DSConnections = NULL,
   ObjectDetails <- ObjectDetails %>%
                       list_transpose(simplify = FALSE)
 
-  # For all objects that are not of class 'data.frame', summarize server-specific object details
+  # For all objects that are not of class 'data.frame', summarize Site-specific object details
   NonTableDetails <- Overview.All %>%
                           filter(!(Class == "data.frame")) %>%
                           pull(Object, name = Object) %>%
                           map(function(objectname)
                               {
-                                  # Row-bind all server-specific tables containing object structure details
-                                  ObjectDetails.All <- ObjectDetails[[objectname]] %>%     # This is a list with server-specific structural details for the current object
+                                  # Row-bind all Site-specific tables containing object structure details
+                                  ObjectDetails.All <- ObjectDetails[[objectname]] %>%     # This is a list with Site-specific structural details for the current object
                                                             list_rbind()
                                                             #{ if (!is.data.frame(.) & !is.vector(.)) { list_rbind(.) } }
 
@@ -142,7 +142,7 @@ GetServerWorkspaceInfo <- function(DSConnections = NULL,
                                       # Create a summarizing structure table
                                       ObjectDetails.All <- ObjectDetails.All %>%
                                                                 group_by(Element) %>%
-                                                                    summarize(ExistsEverywhere = case_when(n() == length(ServerNames) ~ TRUE,
+                                                                    summarize(ExistsEverywhere = case_when(n() == length(SiteNames) ~ TRUE,
                                                                                                            .default = FALSE),
                                                                               Type = case_when(length(unique(Type)) == 1 ~ Type[1],
                                                                                                .default = "Varied")) %>%

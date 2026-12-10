@@ -16,7 +16,7 @@ ds.GetDataSetCheck(
 )
 }
 \arguments{
-\item{DataSetName}{\code{string} - Name of Data Set object (list) on server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet"}
+\item{DataSetName}{\code{string} - Name of Data Set object (list) on Site server, usually "SourceDataSet", "RefinedDataSet" or "EnrichedDataSet"}
 
 \item{FREDAModulePointer}{Optional \code{string} - Expression pointing to a FREDA Module object, which contains meta data and processing settings (Examples: 'dsCCPhos::FREDAModule.CCP' / 'dsFredaP21::FREDAModule.P21')}
 
@@ -45,11 +45,11 @@ A \code{list} containing compiled meta data about data set tables:
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#stable}{\figure{lifecycle-stable.svg}{options: alt='[Stable]'}}}{\strong{[Stable]}} \cr\cr
-Checks out a data set (\code{list} of \code{data.frames}) on servers and return a coherent summary across servers. Options:
+Checks out a data set (\code{list} of \code{data.frames}) on Site servers and returns a coherent summary across Sites. Options:
 \enumerate{
 \item The data set can be inspected naively without passing any additional information about it
 \item Meta data like required table and feature names as well as eligible value sets can be passed explicitly
-\item An expression pointing to a FREDA module available on the server can be passed. The FREDA Module contains all meta data needed for the check. }
+\item An expression pointing to a FREDA module available on the Site server can be passed. The FREDA Module contains all meta data needed for the check. }
 }
 \details{
 Linked to server-side AGGREGATE method \code{GetDataSetCheckDS()}
