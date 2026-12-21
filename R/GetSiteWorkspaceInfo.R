@@ -14,7 +14,7 @@
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 GetSiteWorkspaceInfo <- function(DSConnections = NULL,
-                                   DS.async = dsFredaClient::Set.DSSettings$DS.async)
+                                 DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
@@ -174,12 +174,12 @@ GetSiteWorkspaceInfo <- function(DSConnections = NULL,
 # Get eligible value sets from module-specific meta data
 #-------------------------------------------------------------------------------
 
-  # Use separate_wider_regex() to identify module and transformation stage (DataSet type) for every object that has a name of the form 'Module.Stage.TableName'
+  # Use separate_wider_regex() to identify module and transformation stage ('Source' / 'Refined' / 'Enriched') for every object that has a name of the form 'Module.Stage.TableName'
   EligibleValues <- Overview.All %>%
                         filter(Class == "data.frame") %>%
                         select(Object) %>%
                         separate_wider_regex(cols = Object,
-                                             patterns = c("Module" = paste0("(?:", paste(names(dsFredaClient::Meta.Modules), collapse = "|"), ")"),
+                                             patterns = c("ModuleIdentifier" = "[^.]+",      # Everything up to the first '.'
                                                           "\\.",
                                                           "DSType" = paste0("(?:", paste(c("SDS", "RDS", "EDS"), collapse = "|"), ")"),
                                                           "\\.",

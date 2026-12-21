@@ -59,14 +59,6 @@ dsCCPhosClient::CCP.LoadSourceDataSet(SiteSpecifications = NULL)
 
 
 #===============================================================================
-# Check SDS tables for existence and completeness
-#===============================================================================
-
-# SDSTableCheck <- ds.GetDataSetCheck(DataSetName = "CCP.SourceDataSet",
-#                                     Module = "CCP",
-#                                     Stage = "Source")
-
-#===============================================================================
 # Optionally: Draw random sample from Source Data Set on Site servers
 #===============================================================================
 
@@ -80,21 +72,20 @@ dsCCPhosClient::CCP.LoadSourceDataSet(SiteSpecifications = NULL)
 
 # Transform Source Data Set (SDS) into Refined Data Set (RDS) (using default settings)
 ds.RefineData(SourceDataSetName = "CCP.SourceDataSet",
-              Module = "CCP",
+              FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
               OutputName = "CCP.RefinementOutput")
 
 
 
 
 FredaGUI::Widget.DataSetCheck(SDSCheckData = ds.GetDataSetCheck(DataSetName = "CCP.SourceDataSet",
-                                                                Module = "CCP",
+                                                                FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
                                                                 Stage = "Source"),
                               RDSCheckData = ds.GetDataSetCheck(DataSetName = "CCP.RefinedDataSet",
-                                                                Module = "CCP",
+                                                                FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
                                                                 Stage = "Refined"))
 
-FredaGUI::Widget.RefinementReport(Module = "CCP",
-                                RefinementReport = ds.GetRefinementReport())
+FredaGUI::Widget.RefinementReport(RefinementReport = ds.GetRefinementReport(FREDAModulePointer = "dsCCPhos::FREDAModule.CCP"))
 
 
 
