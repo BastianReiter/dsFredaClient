@@ -71,8 +71,14 @@ ds.JoinTables <- function(TableNameA,
 
   # Call helper function to check if object assignment succeeded
   AssignmentInfo <- ds.GetObjectStatus(OutputName,
-                                       DSConnections = DSConnections)
+                                       DSConnections = DSConnections,
+                                       DS.async = DS.async)
 
-#-------------------------------------------------------------------------------
-  return(AssignmentInfo)
+#--- Print and invisibly return Messages ---------------------------------------
+
+  # Print messages on console
+  dsFredaClient::PrintMessages(AssignmentInfo)
+
+  # Return Messages invisibly
+  invisible(AssignmentInfo)
 }

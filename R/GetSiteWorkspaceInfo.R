@@ -5,6 +5,7 @@
 #' Check which objects live in server-side R sessions and collect meta data about them.
 #'
 #' @param DSConnections \code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.
+#' @param MetaDataSources \code{list} providing FREDA Module sources and similar meta data sources
 #' @param DS.async \code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: Taken from \code{dsFredaClient::Set.DSSettings$DS.async}
 #'
 #' @return A \code{list} containing overview and details of server-side workspace objects
@@ -14,11 +15,19 @@
 #' @author Bastian Reiter
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 GetSiteWorkspaceInfo <- function(DSConnections = NULL,
+                                 MetaDataSources = list("CCP" = list(FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
+                                                                     EDSMetaDataPointer = "dsCCPhos::Meta.EDS"),
+                                                        "P21" = list(FREDAModulePointer = "dsFredaP21::FREDAModule.P21",
+                                                                     EDSMetaDataPointer = "dsFredaP21::Meta.EDS")),
                                  DS.async = dsFredaClient::Set.DSSettings$DS.async)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
   # DSConnections <- CCPConnections
+  # MetaDataSources <- list("CCP" = list(FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
+  #                                      EDSMetaDataPointer = "dsCCPhos::Meta.EDS"),
+  #                         "P21" = list(FREDAModulePointer = "dsFredaP21::FREDAModule.P21",
+  #                                      EDSMetaDataPointer = "dsFredaP21::Meta.EDS"))
   # DS.async <- FALSE
 
   assert_that(is.flag(DS.async))
@@ -92,6 +101,7 @@ GetSiteWorkspaceInfo <- function(DSConnections = NULL,
 #-------------------------------------------------------------------------------
 # Summarize Site-specific overviews in 'Overview.All'
 #-------------------------------------------------------------------------------
+
   Overview.All <- Overview %>%
                       list_rbind() %>%
                       group_by(Object) %>%
@@ -188,34 +198,53 @@ GetSiteWorkspaceInfo <- function(DSConnections = NULL,
                                              cols_remove = FALSE) %>%
                         filter(if_all(everything(), ~ !is.na(.x)))
 
-
+  # Get sets of eligible values from data-model-specific meta data
   EligibleValues.SDS.RDS <- EligibleValues %>%
                                 filter(DSType %in% c("SDS", "RDS")) %>%
-                                left_join(dsCCPhosClient::Meta.Values, by = join_by(TableName == Table), relationship = "many-to-many") %>%
-                                mutate(Feature = case_when(DSType == "SDS" ~ FeatureName.Refined,      # Per current default in module-specific functions, feature names are directly recoded into 'Refined' form upon SDS loading
-                                                           DSType == "RDS" ~ FeatureName.Refined,
-                                                           .default = NA),
-                                       Value = case_when(DSType == "SDS" ~ Value.Source,
-                                                         DSType == "RDS" ~ Value.Refined,
-                                                         .default = NA),
-                                       Label = case_when(DSType == "SDS" ~ Label.Source,
-                                                         DSType == "RDS" ~ Label.Refined,
-                                                         .default = NA)) %>%
-                                filter(!is.na(Feature) & !is.na(Value)) %>%
-                                select(Object,
-                                       Feature,
-                                       Value,
-                                       Label)
+                                base::split(., .$ModuleIdentifier) %>%
+                                imap(function(CurrentEligibleValues, moduleidentifier)
+                                     {
+                                        # Get FREDA Module from module identifier and passed list 'MetaDataSources'
+                                        CurrentFREDAModule <- eval(parse(text = MetaDataSources[[moduleidentifier]][["FREDAModulePointer"]]), envir = parent.frame())
+
+                                        # Get eligible values from FREDA Module
+                                        CurrentEligibleValues %>%
+                                            left_join(CurrentFREDAModule$MetaData$Values, by = join_by(TableName == Table), relationship = "many-to-many") %>%
+                                            mutate(Feature = case_when(DSType == "SDS" ~ FeatureName.Refined,      # Per current default in module-specific functions, feature names are directly recoded into 'Refined' form upon SDS loading
+                                                                       DSType == "RDS" ~ FeatureName.Refined,
+                                                                       .default = NA),
+                                                   Value = case_when(DSType == "SDS" ~ Value.Source,
+                                                                     DSType == "RDS" ~ Value.Refined,
+                                                                     .default = NA),
+                                                   Label = case_when(DSType == "SDS" ~ Label.Source,
+                                                                     DSType == "RDS" ~ Label.Refined,
+                                                                     .default = NA)) %>%
+                                            filter(!is.na(Feature) & !is.na(Value)) %>%
+                                            select(Object,
+                                                   Feature,
+                                                   Value,
+                                                   Label)
+                                     }) %>%
+                                  list_rbind(names_to = "ModuleIdentifier")
 
   EligibleValues.EDS <- EligibleValues %>%
                             filter(DSType == "EDS") %>%
-                            left_join(dsCCPhosClient::Meta.EDS, by = join_by(TableName == TableName), relationship = "many-to-many") %>%
-                            rename("Feature" = "FeatureName") %>%
-                            filter(!is.na(Value)) %>%
-                            select(Object,
-                                   Feature,
-                                   Value,
-                                   Label)
+                            base::split(., .$ModuleIdentifier) %>%
+                            imap(function(CurrentEligibleValues, moduleidentifier)
+                                 {
+                                    # Get meta data about Enriched Data Set (EDS) from module identifier and passed list 'MetaDataSources'
+                                    CurrentEDSMetaData <- eval(parse(text = MetaDataSources[[moduleidentifier]][["EDSMetaDataPointer"]]), envir = parent.frame())
+
+                                    CurrentEligibleValues %>%
+                                        left_join(CurrentEDSMetaData, by = join_by(TableName == TableName), relationship = "many-to-many") %>%
+                                        rename("Feature" = "FeatureName") %>%
+                                        filter(!is.na(Value)) %>%
+                                        select(Object,
+                                               Feature,
+                                               Value,
+                                               Label)
+                                  }) %>%
+                              list_rbind(names_to = "ModuleIdentifier")
 
   EligibleValues <- EligibleValues.SDS.RDS %>%
                         bind_rows(EligibleValues.EDS) %>%

@@ -6,11 +6,16 @@
 \usage{
 GetSiteWorkspaceInfo(
   DSConnections = NULL,
+  MetaDataSources = list(CCP = list(FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
+    EDSMetaDataPointer = "dsCCPhos::Meta.EDS"), P21 = list(FREDAModulePointer =
+    "dsFredaP21::FREDAModule.P21", EDSMetaDataPointer = "dsFredaP21::Meta.EDS")),
   DS.async = dsFredaClient::Set.DSSettings$DS.async
 )
 }
 \arguments{
 \item{DSConnections}{\code{list} of \code{DSConnection} objects. This argument may be omitted if such an object is already uniquely specified in the global environment.}
+
+\item{MetaDataSources}{\code{list} providing FREDA Module sources and similar meta data sources}
 
 \item{DS.async}{\code{logical} - Value of argument 'async' in \code{DSI::datashield.assign()} / \code{DSI::datashield.aggregate()} - Default: Taken from \code{dsFredaClient::Set.DSSettings$DS.async}}
 }
