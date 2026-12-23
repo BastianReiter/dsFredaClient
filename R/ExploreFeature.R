@@ -23,6 +23,12 @@ ExploreFeature <- function(TableName,
                            ...)
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
+  # --- For Testing Purposes
+  # TableName <- "CCP.SDS.Diagnosis"
+  # FeatureName <- "LocalizationSide"
+  # DSConnections <- CCPConnections
+  # DS.async <- FALSE
+
   # --- Argument Validation ---
   assert_that(is.string(TableName),
               is.string(FeatureName),

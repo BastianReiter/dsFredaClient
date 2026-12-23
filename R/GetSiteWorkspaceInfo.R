@@ -30,7 +30,8 @@ GetSiteWorkspaceInfo <- function(DSConnections = NULL,
   #                                      EDSMetaDataPointer = "dsFredaP21::Meta.EDS"))
   # DS.async <- FALSE
 
-  assert_that(is.flag(DS.async))
+  assert_that(is.list(MetaDataSources),
+              is.flag(DS.async))
 
   # Check validity of 'DSConnections' or find them programmatically if none are passed
   DSConnections <- CheckDSConnections(DSConnections)
