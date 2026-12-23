@@ -78,18 +78,24 @@ ds.RefineData(SourceDataSetName = "CCP.SourceDataSet",
 
 
 
-FredaGUI::Widget.DataSetCheck(SDSCheckData = ds.GetDataSetCheck(DataSetName = "CCP.SourceDataSet",
-                                                                FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
-                                                                Stage = "Source"),
-                              RDSCheckData = ds.GetDataSetCheck(DataSetName = "CCP.RefinedDataSet",
-                                                                FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
-                                                                Stage = "Refined"))
+dsFredaGUI::ds.Widget.DataSetCheck(SDSCheckData = ds.GetDataSetCheck(DataSetName = "CCP.SourceDataSet",
+                                                                     FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
+                                                                     Stage = "Source"),
+                                   RDSCheckData = ds.GetDataSetCheck(DataSetName = "CCP.RefinedDataSet",
+                                                                     FREDAModulePointer = "dsCCPhos::FREDAModule.CCP",
+                                                                     Stage = "Refined"))
 
-FredaGUI::Widget.RefinementReport(RefinementReport = ds.GetRefinementReport(FREDAModulePointer = "dsCCPhos::FREDAModule.CCP"))
+dsFredaGUI::ds.Widget.RefinementReport(RefinementReport = ds.GetRefinementReport(FREDAModulePointer = "dsCCPhos::FREDAModule.CCP"))
 
 
 
-FredaGUI::Widget.SiteExplorer()
+dsFredaGUI::ds.Widget.SiteExplorer()
+
+
+ds.GetObjectMetaData(ObjectName = "CCP.RDS.Diagnosis")
+
+Test <- ExploreFeature(TableName = "CCP.SDS.Diagnosis",
+                       FeatureName = "LocalizationSide")
 
 
 

@@ -79,12 +79,12 @@ ds.GetFrequencyTable <- function(TableName,
 
   # Obtain sample statistics for each Site calling dsFreda::GetFrequencyTableDS()
   SiteReturns <- DSI::datashield.aggregate(conns = DSConnections,
-                                             expr = call("GetFrequencyTableDS",
-                                                         TableName.S = TableName,
-                                                         FeatureName.S = FeatureName,
-                                                         GroupingFeatureName.S = GroupingFeatureName,
-                                                         RemoveNA.S = RemoveNA),
-                                             async = DS.async)
+                                           expr = call("GetFrequencyTableDS",
+                                                       TableName.S = TableName,
+                                                       FeatureName.S = FeatureName,
+                                                       GroupingFeatureName.S = GroupingFeatureName,
+                                                       RemoveNA.S = RemoveNA),
+                                           async = DS.async)
 
 #-------------------------------------------------------------------------------
 # Cumulation
