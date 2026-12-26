@@ -32,9 +32,9 @@ ds.GetFrequencyTable <- function(TableName,
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 {
   # --- For Testing Purposes ---
-  # TableName <- "CCP.EDS.Diagnosis"
-  # FeatureName <- "TNM.T"
-  # GroupingFeatureName <- "TNM.M"
+  # TableName <- "CCP.RDS.Diagnosis"
+  # FeatureName <- "DiagnosisConfirmation"
+  # GroupingFeatureName <- NULL
   # MaxNumberCategories <- 10
   # RemoveNA <- FALSE
   # DSConnections <- CCPConnections
@@ -94,13 +94,23 @@ ds.GetFrequencyTable <- function(TableName,
 
   # Convert Site returns into tibble containing separate frequency tables
   FrequencyTable <- SiteReturns %>%
-                        list_rbind(names_to = "Site")
+                        list_rbind(names_to = "Site") %>%
+                        group_by(Site) %>%
+                            mutate(AbsoluteFrequency = case_when(IsMasked == TRUE ~ NThreshold / 2,
+                                                                 .default = AbsoluteFrequency),
+                                   RelativeFrequency = case_when(IsMasked == TRUE ~ AbsoluteFrequency / sum(AbsoluteFrequency, na.rm = TRUE),
+                                                                 .default = RelativeFrequency)) %>%
+                        ungroup()
 
   # Stop function and return NULL if there are only empty Site returns
   if (length(FrequencyTable) == 0 || nrow(FrequencyTable) == 0) { return(NULL) }
 
   # ...else continue
   FrequencyTable <- FrequencyTable %>%
+                        group_by(across(all_of(FeatureName))) %>%
+                            mutate(IsExact = if (any(IsMasked == TRUE)) FALSE else TRUE) %>%      # Mark value categories that have at least one site where frequency is masked (NA)
+                        ungroup() %>%
+                        select(-IsMasked) %>%      # Important for obtaining only one row per value category after following pivot_wider
                         pivot_wider(names_from = Site,
                                     names_glue = "{Site}.{.value}",
                                     names_vary = "slowest",
