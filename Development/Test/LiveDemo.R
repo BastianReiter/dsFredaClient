@@ -42,7 +42,7 @@ TestData <- readRDS("../Data/CCP/CCPTestData2026.rds")
 CCPConnections <- dsCCPhosClient::ConnectToVirtualCCP(CCPData = TestData,
                                                       AddedDsPackages = "dsTidyverse",
                                                       NumberOfSites = 3,
-                                                      NumberOfPatientsPerSite = 2000)
+                                                      NumberOfPatientsPerSite = 1000)
 
 #===============================================================================
 # Check Site requirements using dsCCPhosClient::CheckSiteRequirements()
@@ -94,10 +94,8 @@ dsFredaGUI::ds.Widget.SiteExplorer()
 
 ds.GetObjectMetaData(ObjectName = "CCP.RDS.Diagnosis")
 
-Test <- ExploreFeature(TableName = "CCP.SDS.Diagnosis",
+Test <- dsFredaClient::ExploreFeature(TableName = "CCP.SDS.Diagnosis",
                        FeatureName = "LocalizationSide")
-
-
 
 
 
