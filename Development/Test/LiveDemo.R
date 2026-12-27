@@ -111,7 +111,8 @@ Test <- dsFredaClient::ExploreFeature(TableName = "CCP.SDS.Diagnosis",
 
 # Run ds.EnrichData
 dsCCPhosClient::ds.CCP.EnrichData(RefinedDataSetName = "CCP.RefinedDataSet",
-                                   OutputName = "CCP.EnrichmentOutput")
+                                  MetaDataKey = "26e007815c68f4b3dbb5f9c0c218eb505a3ea1c485e96659",
+                                  OutputName = "CCP.EnrichmentOutput")
 
 EDSTableCheck <- ds.GetDataSetCheck(DataSetName = "EnrichedDataSet")
 
