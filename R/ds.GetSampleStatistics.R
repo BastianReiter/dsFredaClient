@@ -30,7 +30,7 @@ ds.GetSampleStatistics <- function(TableName,
   # --- For Testing Purposes ---
   # TableName <- "CCP.EDS.Diagnosis"
   # FeatureName <- "PatientAgeAtDiagnosis"
-  # GroupingFeatureName <- "TNM.M"
+  # GroupingFeatureName <- "TNM.T"
   # RemoveNA <- TRUE
   # DSConnections <- CCPConnections
   # DS.async <- FALSE
@@ -78,18 +78,16 @@ ds.GetSampleStatistics <- function(TableName,
                                                          TableName.S = TableName,
                                                          FeatureName.S = FeatureName,
                                                          GroupingFeatureName.S = GroupingFeatureName,
-                                                         RemoveNA.S = RemoveNA,
-                                                         ReturnECDF.S = TRUE),
+                                                         RemoveNA.S = RemoveNA),
                                              async = DS.async)
 
   # Convert Server returns into tibble containing separate statistics
   Statistics.Separate <- ServerReturns %>%
-                            list_transpose(simplify = FALSE) %>%
-                            pluck("Statistics") %>%
-                            list_rbind(names_to = "Server")
-                            #arrange(factor(!!sym(GroupingFeatureName), levels = c(""))
+                              #list_transpose(simplify = FALSE)
+                              list_rbind(names_to = "Server")
+                              #arrange(factor(!!sym(GroupingFeatureName), levels = c(""))
 
-  # If 'ServerReturns' are empty return NULL
+  # If 'Statistics.Separate' is empty return NULL
   if (length(Statistics.Separate) == 0 || nrow(Statistics.Separate) == 0) { return(NULL) }
 
 
@@ -101,18 +99,18 @@ ds.GetSampleStatistics <- function(TableName,
   Statistics.Cumulated <- Statistics.Separate %>%
                               { if (!is.null(GroupingFeatureName)) { group_by(., !!sym(GroupingFeatureName)) } else {.} } %>%
                               summarize(Server = "All",
-                                        q5_Cum = sum(q5 * N) / sum(N),
-                                        Q1_Cum = sum(Q1 * N) / sum(N),
-                                        Median_Cum = sum(Median * N) / sum(N),
-                                        Q3_Cum = sum(Q3 * N) / sum(N),
-                                        q95_Cum = sum(q95 * N) / sum(N),
-                                        MAD_Cum = sum(MAD * N) / sum(N),
-                                        N_Cum = sum(N),
-                                        Mean_Cum = sum(Mean * N) / sum(N),
-                                        SD_Cum = sqrt((sum((N - 1) * SD^2 + N_Cum * (Mean - Mean_Cum)^2)) / (N_Cum - 1)),
-                                        SEM_Cum = SD_Cum / sqrt(N_Cum)) %>%
-                              rename_with(~ sub("_Cum$", "", .x),
-                                          ends_with("_Cum"))
+                                        q5.Cum = sum(q5 * N) / sum(N),
+                                        Q1.Cum = sum(Q1 * N) / sum(N),
+                                        Median.Cum = sum(Median * N) / sum(N),
+                                        Q3.Cum = sum(Q3 * N) / sum(N),
+                                        q95.Cum = sum(q95 * N) / sum(N),
+                                        MAD.Cum = sum(MAD * N) / sum(N),
+                                        N.Cum = sum(N),
+                                        Mean.Cum = sum(Mean * N) / sum(N),
+                                        SD.Cum = sqrt((sum((N - 1) * SD^2 + N.Cum * (Mean - Mean.Cum)^2)) / (N.Cum - 1)),
+                                        SEM.Cum = SD.Cum / sqrt(N.Cum)) %>%
+                              rename_with(~ sub(".Cum$", "", .x),
+                                          ends_with(".Cum"))
 
 
 
