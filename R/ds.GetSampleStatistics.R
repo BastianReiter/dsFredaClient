@@ -69,22 +69,21 @@ ds.GetSampleStatistics <- function(TableName,
 
 
 #-------------------------------------------------------------------------------
-# Server returns
+# Site returns
 #-------------------------------------------------------------------------------
 
-  # ServerReturns: Obtain sample statistics for each server calling dsFreda::GetSampleStatisticsDS()
-  ServerReturns <- DSI::datashield.aggregate(conns = DSConnections,
-                                             expr = call("GetSampleStatisticsDS",
-                                                         TableName.S = TableName,
-                                                         FeatureName.S = FeatureName,
-                                                         GroupingFeatureName.S = GroupingFeatureName,
-                                                         RemoveNA.S = RemoveNA),
-                                             async = DS.async)
+  # SiteReturns: Obtain sample statistics for each Site calling dsFreda::GetSampleStatisticsDS()
+  SiteReturns <- DSI::datashield.aggregate(conns = DSConnections,
+                                           expr = call("GetSampleStatisticsDS",
+                                                       TableName.S = TableName,
+                                                       FeatureName.S = FeatureName,
+                                                       GroupingFeatureName.S = GroupingFeatureName,
+                                                       RemoveNA.S = RemoveNA),
+                                           async = DS.async)
 
-  # Convert Server returns into tibble containing separate statistics
-  Statistics.Separate <- ServerReturns %>%
-                              #list_transpose(simplify = FALSE)
-                              list_rbind(names_to = "Server")
+  # Convert Site returns into tibble containing separate statistics
+  Statistics.Separate <- SiteReturns %>%
+                              list_rbind(names_to = "Site")
                               #arrange(factor(!!sym(GroupingFeatureName), levels = c(""))
 
   # If 'Statistics.Separate' is empty return NULL
@@ -98,7 +97,7 @@ ds.GetSampleStatistics <- function(TableName,
   # TEMPORARY - Non-parametric statistics calculated with weighted means
   Statistics.Cumulated <- Statistics.Separate %>%
                               { if (!is.null(GroupingFeatureName)) { group_by(., !!sym(GroupingFeatureName)) } else {.} } %>%
-                              summarize(Server = "All",
+                              summarize(Site = "All",
                                         q5.Cum = sum(q5 * N) / sum(N),
                                         Q1.Cum = sum(Q1 * N) / sum(N),
                                         Median.Cum = sum(Median * N) / sum(N),
@@ -115,10 +114,10 @@ ds.GetSampleStatistics <- function(TableName,
 
 
 
-  # ECDF.Separate <- ServerReturns %>%
+  # ECDF.Separate <- SiteReturns %>%
   #                       list_transpose() %>%
   #                       pluck("ECDF") %>%
-  #                       list_rbind(names_to = "Server")
+  #                       list_rbind(names_to = "Site")
   #
   # for (groupvalue in unique(ECDF.Separate[[GroupingFeatureName]]))
   # {
@@ -151,7 +150,7 @@ ds.GetSampleStatistics <- function(TableName,
   #                                                 }))
 
 
-  # Using dsBaseClient::ds.ranksSecure not possible if servers run in 'non-permissive' mode
+  # Using dsBaseClient::ds.ranksSecure not possible if site servers run in 'non-permissive' mode
   # Test <- dsBaseClient::ds.ranksSecure(input.var.name = "CCP.EDS.Diagnosis$PatientAgeAtDiagnosis",
   #                                      datasources = DSConnections)
 
@@ -167,7 +166,7 @@ ds.GetSampleStatistics <- function(TableName,
   #                                                                       datasources = DSConnections)
 
   # Compiling cumulated statistics
-  # CumulatedStatistics <- tibble(Server = "All",
+  # CumulatedStatistics <- tibble(Site = "All",
   #                               N = ifelse(is.list(CumulatedStatistics_Parametric), CumulatedStatistics_Parametric$Nvalid_gp_study[1, "COMBINE"], NA),
   #                               q5 = vc_CumulatedStatistics_Nonparametric["5%"],
   #                               Q1 = vc_CumulatedStatistics_Nonparametric["25%"],
